@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auditoría | Control Fiscal</title>
+    <style>
+      :root {
+        --bg: #eef7ff;
+        --paper: rgba(255, 255, 255, 0.96);
+        --ink: #07163f;
+        --muted: #496391;
+        --line: rgba(0, 36, 143, 0.12);
+        --navy: #00248f;
+        --blue: #007bff;
+        --ice: #b8eaff;
+        --danger: #9d1f3f;
+        --shadow: 0 22px 55px rgba(0, 36, 143, 0.14);
+        font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 0% 0%, rgba(184, 234, 255, 0.84), transparent 34%),
+          radial-gradient(circle at 100% 0%, rgba(0, 123, 255, 0.12), transparent 28%),
+          linear-gradient(180deg, #f9fdff 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 26px 20px 56px;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        display: grid;
+        justify-items: center;
+        width: 100%;
+        max-width: 290px;
+        padding: 14px 12px;
+        overflow: hidden;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(184, 234, 255, 0.42);
+        box-shadow: 0 16px 28px rgba(0, 36, 143, 0.12);
+      }
+
+      .brand-mark {
+        width: 100%;
+        max-width: 240px;
+        overflow: hidden;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.98);
+      }
+
+      .brand-mark img {
+        width: 100%;
+        display: block;
+        border-radius: 24px;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(33, 71, 96, 0.12);
+        color: var(--navy);
+        background: rgba(255, 255, 255, 0.68);
+        font-weight: 700;
+      }
+
+      .nav-links a.active {
+        background: var(--navy);
+        color: white;
+      }
+
+      .session-box {
+        display: grid;
+        gap: 8px;
+        min-width: 220px;
+        padding: 14px 16px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        box-shadow: 0 14px 26px rgba(0, 36, 143, 0.08);
+      }
+
+      .session-name { font-weight: 800; color: var(--navy); }
+      .session-role {
+        width: fit-content;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(184, 234, 255, 0.72);
+        color: var(--navy);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .logout-button,
+      .primary-button,
+      .secondary-button {
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .logout-button,
+      .primary-button {
+        color: white;
+        background: linear-gradient(135deg, var(--navy), var(--blue));
+      }
+
+      .secondary-button {
+        background: rgba(184, 234, 255, 0.72);
+        color: var(--navy);
+        border: 1px solid rgba(0, 123, 255, 0.18);
+      }
+
+      .hero {
+        padding: 30px;
+        border-radius: 34px;
+        background:
+          linear-gradient(150deg, rgba(0, 36, 143, 0.97), rgba(0, 123, 255, 0.88)),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+        color: #fff9f2;
+        box-shadow: var(--shadow);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        letter-spacing: -0.045em;
+      }
+
+      .hero p {
+        max-width: 860px;
+        margin: 12px 0 0;
+        color: rgba(255, 249, 242, 0.88);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .feedback {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(184, 234, 255, 0.92);
+        color: var(--navy);
+        border: 1px solid rgba(0, 123, 255, 0.18);
+        font-weight: 700;
+      }
+
+      .feedback.error {
+        background: rgba(255, 232, 232, 0.96);
+        color: #8f0021;
+        border-color: rgba(143, 0, 33, 0.18);
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .summary-card,
+      .panel {
+        border-radius: 26px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        box-shadow: 0 18px 34px rgba(0, 36, 143, 0.08);
+      }
+
+      .summary-card { padding: 20px; }
+      .summary-card .label { color: var(--muted); font-size: 0.86rem; }
+      .summary-card .value {
+        margin-top: 8px;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .panel-section { padding: 20px; margin-top: 20px; }
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .panel-header h2 { margin: 0; font-size: 1.2rem; }
+      .panel-subtitle { color: var(--muted); font-size: 0.92rem; }
+
+      .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        border: 1px solid rgba(0, 36, 143, 0.12);
+        border-radius: 16px;
+        padding: 12px 14px;
+        font: inherit;
+        color: var(--ink);
+        background: white;
+      }
+
+      .actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .table-wrap {
+        overflow: auto;
+        border-radius: 22px;
+        border: 1px solid rgba(0, 36, 143, 0.08);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1100px;
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        background: rgba(184, 234, 255, 0.45);
+        color: var(--navy);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      th, td {
+        padding: 13px 14px;
+        border-bottom: 1px solid rgba(0, 36, 143, 0.08);
+        vertical-align: top;
+        text-align: left;
+      }
+
+      tbody tr:nth-child(even) {
+        background: rgba(184, 234, 255, 0.08);
+      }
+
+      .table-title {
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .table-meta {
+        color: var(--muted);
+        font-size: 0.86rem;
+        margin-top: 4px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(184, 234, 255, 0.55);
+        color: var(--navy);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .empty-state {
+        margin-top: 14px;
+        padding: 18px;
+        border-radius: 18px;
+        background: rgba(184, 234, 255, 0.28);
+        color: var(--muted);
+      }
+
+      .pager {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .pager-status {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      @media (max-width: 1120px) {
+        .summary-grid,
+        .filters-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="/static/marca-contraloria-popayan.png" alt="Contraloría Municipal de Popayán" />
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/dashboard/alertas">Alertas</a>
+          <a href="/procesos">Procesos</a>
+          <a href="/usuarios" data-admin-nav>Usuarios</a>
+          <a href="/entidades" data-admin-nav>Entidades</a>
+          <a href="/auditoria" data-admin-nav class="active">Auditoría</a>
+          <a href="/respaldos" data-admin-nav>Respaldos</a>
+          <a href="/papelera" data-admin-nav>Papelera</a>
+          <a href="/perfil">Mi perfil</a>
+        </nav>
+        <div class="session-box">
+          <div class="session-name" id="sessionName">Cargando sesión...</div>
+          <div class="session-role" id="sessionRole">Administrador</div>
+          <button id="logoutBtn" class="logout-button" type="button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <h1>Auditoría del sistema</h1>
+        <p>
+          Revisa una línea de tiempo uniforme de acciones sobre procesos, usuarios, entidades, correos,
+          respaldos y eventos de sesión.
+        </p>
+        <div class="hero-actions">
+          <button id="refreshBtn" class="primary-button" type="button">Refrescar auditoría</button>
+          <button id="clearFiltersBtn" class="secondary-button" type="button">Limpiar filtros</button>
+        </div>
+        <div id="feedbackBox" class="feedback" hidden></div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card">
+          <div class="label">Eventos cargados</div>
+          <div class="value" id="summaryTotal">0</div>
+        </article>
+        <article class="summary-card">
+          <div class="label">Tabla filtrada</div>
+          <div class="value" id="summaryTable">Todas</div>
+        </article>
+        <article class="summary-card">
+          <div class="label">Usuario filtrado</div>
+          <div class="value" id="summaryUser">Todos</div>
+        </article>
+        <article class="summary-card">
+          <div class="label">Página actual</div>
+          <div class="value" id="summaryPage">1</div>
+        </article>
+      </section>
+
+      <section class="panel panel-section">
+        <div class="panel-header">
+          <div>
+            <h2>Filtros de auditoría</h2>
+            <div class="panel-subtitle">Busca por tabla, usuario o texto libre.</div>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="field">
+            <label for="searchInput">Buscar</label>
+            <input id="searchInput" type="search" placeholder="Proceso, usuario, acción o texto..." />
+          </div>
+          <div class="field">
+            <label for="tableSelect">Tabla</label>
+            <select id="tableSelect">
+              <option value="">Todas</option>
+              <option value="procesos">Procesos</option>
+              <option value="etapas_proceso">Etapas</option>
+              <option value="hallazgos">Hallazgos</option>
+              <option value="indagaciones_preliminares">Indagaciones</option>
+              <option value="prf_ordinarios">PRF ordinario</option>
+              <option value="prf_verbales">PRF verbal</option>
+              <option value="cobros_coactivos">Cobro coactivo</option>
+              <option value="pasf">PASF</option>
+              <option value="observaciones">Observaciones</option>
+              <option value="usuarios">Usuarios</option>
+              <option value="sesiones">Sesiones</option>
+              <option value="entidades_afectadas">Entidades</option>
+              <option value="notificaciones_email">Notificaciones</option>
+              <option value="configuracion_notificaciones_email">Configuración correo</option>
+              <option value="respaldos_bd">Respaldos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="userSelect">Usuario</label>
+            <select id="userSelect">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pageSizeSelect">Filas por página</label>
+            <select id="pageSizeSelect">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-section">
+        <div class="panel-header">
+          <div>
+            <h2>Línea de tiempo</h2>
+            <div class="panel-subtitle">Las acciones más recientes quedan arriba.</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tabla / Registro</th>
+                <th>Acción</th>
+                <th>Detalle</th>
+                <th>Usuario</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" hidden>No hay eventos para mostrar con los filtros actuales.</div>
+
+        <div class="pager">
+          <button id="prevPageBtn" class="secondary-button" type="button">Anterior</button>
+          <div id="pagerStatus" class="pager-status">Página 1 de 1</div>
+          <button id="nextPageBtn" class="secondary-button" type="button">Siguiente</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/auth-client.js?v=20260427-14"></script>
+    <script>
+      const apiBase = "/api/v1/auditoria";
+      const usersApi = "/api/v1/auth/usuarios";
+      const state = {
+        items: [],
+        total: 0,
+        page: 1,
+        pageSize: 50,
+        totalPages: 1,
+        q: "",
+        table: "",
+        userId: "",
+      };
+
+      const refs = {
+        sessionName: document.getElementById("sessionName"),
+        sessionRole: document.getElementById("sessionRole"),
+        logoutBtn: document.getElementById("logoutBtn"),
+        feedbackBox: document.getElementById("feedbackBox"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+        searchInput: document.getElementById("searchInput"),
+        tableSelect: document.getElementById("tableSelect"),
+        userSelect: document.getElementById("userSelect"),
+        pageSizeSelect: document.getElementById("pageSizeSelect"),
+        summaryTotal: document.getElementById("summaryTotal"),
+        summaryTable: document.getElementById("summaryTable"),
+        summaryUser: document.getElementById("summaryUser"),
+        summaryPage: document.getElementById("summaryPage"),
+        auditTableBody: document.getElementById("auditTableBody"),
+        emptyState: document.getElementById("emptyState"),
+        pagerStatus: document.getElementById("pagerStatus"),
+        prevPageBtn: document.getElementById("prevPageBtn"),
+        nextPageBtn: document.getElementById("nextPageBtn"),
+      };
+
+      function renderFeedback(message, isError = false) {
+        if (!message) {
+          refs.feedbackBox.hidden = true;
+          refs.feedbackBox.textContent = "";
+          refs.feedbackBox.classList.remove("error");
+          return;
+        }
+        refs.feedbackBox.hidden = false;
+        refs.feedbackBox.textContent = message;
+        refs.feedbackBox.classList.toggle("error", Boolean(isError));
+      }
+
+      function updateSummary() {
+        refs.summaryTotal.textContent = state.total;
+        refs.summaryTable.textContent = state.table || "Todas";
+        refs.summaryUser.textContent = refs.userSelect.selectedOptions[0]?.textContent || "Todos";
+        refs.summaryPage.textContent = `${state.page}/${state.totalPages}`;
+        refs.pagerStatus.textContent = `Página ${state.page} de ${state.totalPages} · ${state.total} evento(s)`;
+        refs.prevPageBtn.disabled = state.page <= 1;
+        refs.nextPageBtn.disabled = state.page >= state.totalPages;
+      }
+
+      function renderRows() {
+        refs.auditTableBody.innerHTML = "";
+        refs.emptyState.hidden = state.items.length !== 0;
+
+        for (const item of state.items) {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>
+              <div class="table-title">${formatDateTime(item.fecha)}</div>
+            </td>
+            <td>
+              <div class="table-title">${escapeHtml(item.tabla_afectada || "sistema")}</div>
+              <div class="table-meta">Registro: ${item.registro_id ?? "general"}</div>
+            </td>
+            <td>
+              <span class="badge">${escapeHtml(item.campo || "evento.general")}</span>
+            </td>
+            <td>
+              <div>${escapeHtml(item.valor_nuevo || "Sin detalle")}</div>
+              ${item.valor_anterior ? `<div class="table-meta">Anterior: ${escapeHtml(item.valor_anterior)}</div>` : ""}
+            </td>
+            <td>
+              <div class="table-title">${escapeHtml(item.usuario_nombre || "Sistema")}</div>
+              <div class="table-meta">${escapeHtml(item.usuario_email || "Sin correo")}</div>
+            </td>
+          `;
+          refs.auditTableBody.append(row);
+        }
+
+        updateSummary();
+      }
+
+      async function loadUsers() {
+        const data = await window.controlFiscalAuth.fetchJson(usersApi);
+        const currentValue = state.userId;
+        refs.userSelect.innerHTML = '<option value="">Todos</option>';
+        for (const item of data.items || []) {
+          const option = document.createElement("option");
+          option.value = String(item.id);
+          option.textContent = item.nombre;
+          refs.userSelect.append(option);
+        }
+        refs.userSelect.value = currentValue || "";
+      }
+
+      async function loadAudit() {
+        const params = new URLSearchParams();
+        params.set("page", String(state.page));
+        params.set("limit", String(state.pageSize));
+        if (state.q) params.set("q", state.q);
+        if (state.table) params.set("tabla", state.table);
+        if (state.userId) params.set("usuario_id", state.userId);
+
+        const data = await window.controlFiscalAuth.fetchJson(`${apiBase}?${params.toString()}`);
+        state.items = data.items || [];
+        state.total = data.total || 0;
+        state.totalPages = data.total_pages || 1;
+        state.page = data.page || 1;
+        renderRows();
+      }
+
+      function resetFilters() {
+        state.q = "";
+        state.table = "";
+        state.userId = "";
+        state.page = 1;
+        state.pageSize = 50;
+        refs.searchInput.value = "";
+        refs.tableSelect.value = "";
+        refs.userSelect.value = "";
+        refs.pageSizeSelect.value = "50";
+      }
+
+      function formatDateTime(value) {
+        if (!value) return "Sin fecha";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+        return new Intl.DateTimeFormat("es-CO", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }).format(date);
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      async function init() {
+        const user = await window.controlFiscalAuth.loadCurrentUser();
+        window.controlFiscalAuth.fillSessionSlot({
+          user,
+          nameId: "sessionName",
+          roleId: "sessionRole",
+          logoutId: "logoutBtn",
+        });
+        window.controlFiscalAuth.syncAdminVisibility(user);
+        await window.controlFiscalAuth.mountNotificationBell(user);
+        if (!window.controlFiscalAuth.hasPermission(user, "audit.view")) {
+          window.location.href = "/dashboard";
+          return;
+        }
+
+        refs.refreshBtn.addEventListener("click", () => loadAudit().catch((error) => renderFeedback(error.message, true)));
+        refs.clearFiltersBtn.addEventListener("click", () => {
+          resetFilters();
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+        refs.searchInput.addEventListener("input", () => {
+          state.q = refs.searchInput.value.trim();
+          state.page = 1;
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+        refs.tableSelect.addEventListener("change", () => {
+          state.table = refs.tableSelect.value;
+          state.page = 1;
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+        refs.userSelect.addEventListener("change", () => {
+          state.userId = refs.userSelect.value;
+          state.page = 1;
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+        refs.pageSizeSelect.addEventListener("change", () => {
+          state.pageSize = Number(refs.pageSizeSelect.value || 50);
+          state.page = 1;
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+        refs.prevPageBtn.addEventListener("click", () => {
+          if (state.page <= 1) return;
+          state.page -= 1;
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+        refs.nextPageBtn.addEventListener("click", () => {
+          if (state.page >= state.totalPages) return;
+          state.page += 1;
+          loadAudit().catch((error) => renderFeedback(error.message, true));
+        });
+
+        await loadUsers();
+        await loadAudit();
+      }
+
+      init().catch((error) => renderFeedback(error.message, true));
+    </script>
+  </body>
+</html>

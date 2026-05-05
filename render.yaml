@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: control-fiscal-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: bash start-render.sh
+    healthCheckPath: /api/v1/health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: APP_ENV
+        value: production
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: SQL_ECHO
+        value: "false"
+      - key: AUTO_CREATE_TABLES
+        value: "true"
+      - key: ENABLE_BACKGROUND_SCHEDULERS
+        value: "false"
+      - key: SESSION_COOKIE_NAME
+        value: control_fiscal_session
+      - key: SESSION_MAX_AGE_SECONDS
+        value: "43200"
+      - key: SESSION_HTTPS_ONLY
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: lax
+      - key: BACKUP_STORAGE_DIR
+        value: storage/backups

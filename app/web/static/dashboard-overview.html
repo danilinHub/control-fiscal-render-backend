@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard General | Control Fiscal</title>
+    <style>
+      :root {
+        --bg: #eef7ff;
+        --paper: rgba(255, 255, 255, 0.94);
+        --ink: #07163f;
+        --muted: #496391;
+        --line: rgba(0, 36, 143, 0.12);
+        --navy: #00248f;
+        --navy-soft: #b8eaff;
+        --amber: #007bff;
+        --amber-soft: rgba(184, 234, 255, 0.56);
+        --olive: #007bff;
+        --olive-soft: rgba(184, 234, 255, 0.42);
+        --danger: #00248f;
+        --danger-soft: rgba(0, 123, 255, 0.16);
+        --rose: #007bff;
+        --shadow: 0 22px 55px rgba(0, 36, 143, 0.14);
+        --radius-lg: 28px;
+        --radius-md: 20px;
+        --radius-sm: 14px;
+        font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 0% 0%, rgba(184, 234, 255, 0.8), transparent 34%),
+          radial-gradient(circle at 100% 0%, rgba(0, 123, 255, 0.12), transparent 30%),
+          linear-gradient(180deg, #f9fdff 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 26px 20px 56px;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 22px;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 18px;
+        align-self: start;
+        padding: 22px 18px;
+        border-radius: 32px;
+        background:
+          linear-gradient(180deg, rgba(0, 36, 143, 0.98), rgba(0, 123, 255, 0.94)),
+          linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0));
+        color: #f9f3ea;
+        box-shadow: var(--shadow);
+      }
+
+      .content-shell {
+        min-width: 0;
+      }
+
+      .sidebar-brand {
+        display: grid;
+        justify-items: center;
+        gap: 0;
+        text-align: center;
+        width: 100%;
+        padding: 14px 12px;
+        overflow: hidden;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(184, 234, 255, 0.42);
+        box-shadow: 0 18px 30px rgba(0, 0, 0, 0.14);
+      }
+
+      .sidebar-mark {
+        width: 100%;
+        max-width: 220px;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.98);
+      }
+
+      .sidebar-mark img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: contain;
+        border-radius: 26px;
+      }
+
+      .sidebar-section {
+        margin-top: 24px;
+      }
+
+      .session-card {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 20px;
+        background: rgba(249, 243, 234, 0.08);
+        border: 1px solid rgba(249, 243, 234, 0.1);
+      }
+
+      .session-name {
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .session-role {
+        width: fit-content;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(184, 234, 255, 0.18);
+        color: #f9f3ea;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .logout-button {
+        border: 0;
+        border-radius: 999px;
+        padding: 11px 14px;
+        font: inherit;
+        font-weight: 800;
+        color: var(--navy);
+        background: #ffffff;
+        cursor: pointer;
+      }
+
+      .sidebar-label {
+        margin-bottom: 10px;
+        color: rgba(249, 243, 234, 0.62);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 10px;
+      }
+
+      .sidebar-nav a {
+        text-decoration: none;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(249, 243, 234, 0.08);
+        color: #f9f3ea;
+        background: rgba(249, 243, 234, 0.06);
+        font-weight: 600;
+      }
+
+      .sidebar-nav a.active {
+        background: rgba(240, 191, 98, 0.16);
+        border-color: rgba(240, 191, 98, 0.28);
+      }
+
+      .sidebar-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .sidebar-card {
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(249, 243, 234, 0.07);
+        border: 1px solid rgba(249, 243, 234, 0.08);
+      }
+
+      .sidebar-card .k {
+        color: rgba(249, 243, 234, 0.66);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .sidebar-card .v {
+        margin-top: 8px;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .sidebar-note {
+        color: rgba(249, 243, 234, 0.78);
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 28px;
+        border-radius: 34px;
+        background:
+          linear-gradient(150deg, rgba(0, 36, 143, 0.97), rgba(0, 123, 255, 0.88)),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+        color: #fff9f2;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+        gap: 20px;
+        align-items: end;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -70px;
+        top: -50px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(184, 234, 255, 0.3);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        letter-spacing: -0.045em;
+      }
+
+      .hero p {
+        max-width: 760px;
+        margin: 12px 0 0;
+        color: rgba(255, 249, 242, 0.86);
+        font-size: 1rem;
+      }
+
+      .hero-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .pill {
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 249, 242, 0.08);
+        border: 1px solid rgba(255, 249, 242, 0.14);
+        color: #fff9f2;
+        font-size: 0.92rem;
+      }
+
+      .hero-status {
+        margin-top: 18px;
+        color: rgba(255, 249, 242, 0.82);
+        font-size: 0.92rem;
+      }
+
+      .hero-side {
+        padding: 18px;
+        border-radius: 24px;
+        background: rgba(184, 234, 255, 0.12);
+        border: 1px solid rgba(255, 249, 242, 0.12);
+        backdrop-filter: blur(6px);
+      }
+
+      .hero-side-label {
+        color: rgba(255, 249, 242, 0.66);
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .hero-side-title {
+        margin-top: 10px;
+        font-size: 1.18rem;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .hero-side-copy {
+        margin-top: 10px;
+        color: rgba(255, 249, 242, 0.8);
+        font-size: 0.93rem;
+        line-height: 1.55;
+      }
+
+      .hero-side-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 22px;
+      }
+
+      .insight-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .insight-card {
+        padding: 18px;
+        border-radius: 22px;
+        background: rgba(255, 252, 247, 0.85);
+        border: 1px solid rgba(31, 76, 102, 0.08);
+        box-shadow: 0 12px 28px rgba(52, 37, 20, 0.06);
+      }
+
+      .insight-card .k {
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .insight-card .v {
+        margin-top: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .insight-card .t {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .summary-card {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        background: var(--paper);
+        border: 1px solid rgba(31, 76, 102, 0.08);
+        box-shadow: 0 12px 30px rgba(52, 37, 20, 0.06);
+      }
+
+      .summary-card .label {
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .summary-card .value {
+        margin-top: 10px;
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+      }
+
+      .summary-card.total .value,
+      .summary-card.active .value {
+        color: var(--navy);
+      }
+
+      .summary-card.critical .value {
+        color: var(--danger);
+      }
+
+      .summary-card.upcoming .value {
+        color: var(--amber);
+      }
+
+      .summary-card.overdue .value {
+        color: var(--rose);
+      }
+
+      .summary-card.types .value {
+        color: var(--olive);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 330px minmax(0, 1fr);
+        gap: 18px;
+        margin-top: 22px;
+      }
+
+      .panel {
+        padding: 22px;
+        border-radius: var(--radius-lg);
+        background: var(--paper);
+        border: 1px solid rgba(31, 76, 102, 0.08);
+        box-shadow: 0 12px 30px rgba(52, 37, 20, 0.06);
+      }
+
+      .panel h2 {
+        margin: 0 0 14px;
+        font-size: 1.14rem;
+      }
+
+      .panel-subtitle {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: #fffdf9;
+        color: var(--ink);
+        font-size: 1rem;
+      }
+
+      .toggle {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 18px 0;
+      }
+
+      .toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--navy);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        color: white;
+        background: var(--navy);
+        box-shadow: 0 10px 24px rgba(31, 76, 102, 0.24);
+      }
+
+      .btn-secondary {
+        color: var(--ink);
+        background: white;
+        border: 1px solid var(--line);
+      }
+
+      .status-note {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .main-stack {
+        display: grid;
+        gap: 18px;
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .module-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .module-card {
+        padding: 18px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(184, 234, 255, 0.18));
+        border: 1px solid var(--line);
+        display: grid;
+        gap: 14px;
+      }
+
+      .module-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .module-title strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .module-code {
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .badge {
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .badge.has-alerts {
+        background: var(--amber-soft);
+        color: var(--navy);
+      }
+
+      .badge.clean {
+        background: var(--olive-soft);
+        color: var(--navy);
+      }
+
+      .module-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stat-box {
+        padding: 12px;
+        border-radius: 16px;
+        background: #faf4ea;
+      }
+
+      .stat-box .k {
+        color: var(--muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .stat-box .v {
+        margin-top: 6px;
+        font-weight: 700;
+      }
+
+      .alerts-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .alert-item {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(184, 234, 255, 0.16));
+        padding: 16px;
+      }
+
+      .alert-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .alert-head strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .alert-entity {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-top: 4px;
+      }
+
+      .severity {
+        border-radius: 999px;
+        padding: 7px 11px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .severity.critico,
+      .severity.hoy {
+        background: var(--danger-soft);
+        color: var(--navy);
+      }
+
+      .severity.proximo {
+        background: var(--amber-soft);
+        color: var(--navy);
+      }
+
+      .severity.vencido {
+        background: rgba(0, 36, 143, 0.12);
+        color: var(--navy);
+      }
+
+      .alert-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .alert-chip {
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: rgba(0, 123, 255, 0.08);
+        color: var(--navy);
+        font-size: 0.85rem;
+      }
+
+      .empty {
+        display: none;
+        padding: 30px 18px;
+        border-radius: 24px;
+        border: 1px dashed rgba(0, 123, 255, 0.28);
+        background: rgba(184, 234, 255, 0.36);
+        text-align: center;
+        color: var(--navy);
+      }
+
+      .empty.visible {
+        display: block;
+      }
+
+      @media (max-width: 1080px) {
+        .summary-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .module-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hero-grid,
+        .insight-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+        }
+
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar-mark {
+          max-width: 200px;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .layout,
+        .summary-grid,
+        .module-grid,
+        .insight-strip,
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="sidebar-brand">
+            <div class="sidebar-mark">
+              <img src="/static/marca-contraloria-popayan.png" alt="Contraloría Municipal de Popayán" />
+            </div>
+          </div>
+
+          <div class="session-card">
+            <div class="session-name" id="sessionName">Cargando usuario...</div>
+            <div class="session-role" id="sessionRole">Sesión</div>
+            <button id="logoutBtn" class="logout-button" type="button">Cerrar sesión</button>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">Navegación</div>
+            <nav class="sidebar-nav">
+              <a href="/dashboard" class="active">Inicio ejecutivo</a>
+              <a href="/procesos">Procesos</a>
+              <a href="/dashboard/alertas">Centro de alertas</a>
+              <a href="/perfil">Mi perfil</a>
+              <a href="/usuarios" data-admin-nav hidden>Usuarios</a>
+              <a href="/entidades" data-admin-nav hidden>Entidades</a>
+              <a href="/auditoria" data-admin-nav hidden>Auditoría</a>
+              <a href="/respaldos" data-admin-nav hidden>Respaldos</a>
+              <a href="/papelera" data-admin-nav hidden>Papelera</a>
+            </nav>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">Corte actual</div>
+            <div class="sidebar-grid">
+              <div class="sidebar-card">
+                <div class="k">Procesos activos</div>
+                <div class="v" id="sidebarActive">0</div>
+              </div>
+              <div class="sidebar-card">
+                <div class="k">Alertas críticas</div>
+                <div class="v" id="sidebarCritical">0</div>
+              </div>
+              <div class="sidebar-card">
+                <div class="k">Próxima actualización</div>
+                <div class="v" id="sidebarRefresh">5m</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-label">Lectura del tablero</div>
+            <div class="sidebar-note">
+              Este inicio resume el estado operativo del sistema y deja visibles los módulos que
+              concentran mayor riesgo de vencimiento.
+            </div>
+          </div>
+        </aside>
+
+        <div class="content-shell">
+          <section class="hero">
+            <div class="hero-grid">
+              <div>
+                <h1>Radar General de Procesos</h1>
+                <p>
+                  Vista ejecutiva para revisar cuántos procesos están activos, cómo se reparten por módulo
+                  y dónde están concentrados los vencimientos que requieren atención.
+                </p>
+                <div class="hero-pills">
+                  <div class="pill">Resumen por módulo</div>
+                  <div class="pill">Filtros por tipo de proceso</div>
+                  <div class="pill">Alertas recientes priorizadas</div>
+                </div>
+                <div class="hero-status">
+                  Última actualización: <span id="heroUpdatedAt">sin cargar</span>
+                </div>
+              </div>
+
+              <div class="hero-side">
+                <div class="hero-side-label">Caso más urgente</div>
+                <div class="hero-side-title" id="heroCriticalTitle">Sin alertas críticas en este momento</div>
+                <div class="hero-side-copy" id="heroCriticalCopy">
+                  Cuando aparezca un proceso con vencimiento crítico, lo verás destacado aquí.
+                </div>
+                <div class="hero-side-meta">
+                  <div class="pill" id="heroCriticalMetaOne">Rango actual: 30 días</div>
+                  <div class="pill" id="heroCriticalMetaTwo">Sin vencidos</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="summary-grid">
+            <article class="summary-card total">
+              <div class="label">Procesos totales</div>
+              <div class="value" id="metricTotalProcesses">0</div>
+            </article>
+            <article class="summary-card active">
+              <div class="label">Procesos activos</div>
+              <div class="value" id="metricActiveProcesses">0</div>
+            </article>
+            <article class="summary-card types">
+              <div class="label">Módulos activos</div>
+              <div class="value" id="metricTypes">0</div>
+            </article>
+            <article class="summary-card critical">
+              <div class="label">Alertas críticas</div>
+              <div class="value" id="metricCritical">0</div>
+            </article>
+            <article class="summary-card upcoming">
+              <div class="label">Alertas próximas</div>
+              <div class="value" id="metricUpcoming">0</div>
+            </article>
+            <article class="summary-card overdue">
+              <div class="label">Vencidas</div>
+              <div class="value" id="metricOverdue">0</div>
+            </article>
+          </section>
+
+          <section class="insight-strip">
+            <article class="insight-card">
+              <div class="k">Módulo con más alertas</div>
+              <div class="v" id="insightTopModule">Sin datos</div>
+              <div class="t" id="insightTopModuleCopy">El dashboard te mostrará aquí el foco operativo principal.</div>
+            </article>
+            <article class="insight-card">
+              <div class="k">Cobertura del tablero</div>
+              <div class="v" id="insightCoverage">Sin datos</div>
+              <div class="t" id="insightCoverageCopy">Abarca procesos, módulos y entidades visibles con el filtro actual.</div>
+            </article>
+            <article class="insight-card">
+              <div class="k">Señal operativa</div>
+              <div class="v" id="insightSignal">Sin datos</div>
+              <div class="t" id="insightSignalCopy">Resumen ejecutivo del estado general del sistema.</div>
+            </article>
+          </section>
+
+          <section class="layout">
+            <aside class="panel">
+          <h2>Filtros del tablero</h2>
+          <p class="panel-subtitle">
+            Úsalos para concentrarte en un módulo específico o mover el rango de alerta.
+          </p>
+
+          <div class="field">
+            <label for="dias">Ventana de días</label>
+            <input id="dias" type="number" min="1" max="365" value="30" />
+          </div>
+
+          <div class="field">
+            <label for="criticoDias">Crítico cuando falten</label>
+            <input id="criticoDias" type="number" min="0" max="90" value="7" />
+          </div>
+
+          <div class="field">
+            <label for="limite">Alertas visibles en tablero</label>
+            <input id="limite" type="number" min="1" max="200" value="12" />
+          </div>
+
+          <div class="field">
+            <label for="tipoProceso">Tipo de proceso</label>
+            <select id="tipoProceso">
+              <option value="">Todos</option>
+            </select>
+          </div>
+
+          <label class="toggle">
+            <input id="incluirVencidos" type="checkbox" />
+            <span>Incluir vencidos en la lista principal</span>
+          </label>
+
+          <div class="actions">
+            <button class="btn-primary" id="applyBtn">Actualizar tablero</button>
+            <button class="btn-secondary" id="resetBtn">Limpiar filtros</button>
+          </div>
+
+          <div class="status-note">
+            <div><strong>Entidad(es) visibles:</strong> <span id="entitiesCount">0</span></div>
+            <div><strong>Próxima actualización:</strong> <span id="nextRefresh">5 minutos</span></div>
+          </div>
+            </aside>
+
+            <div class="main-stack">
+              <section class="panel">
+                <div class="section-head">
+                  <div>
+                    <h2>Resumen por módulo</h2>
+                    <p>Cuántos procesos tiene cada módulo y cuántas alertas se están concentrando allí.</p>
+                  </div>
+                </div>
+                <div id="moduleGrid" class="module-grid"></div>
+                <div id="moduleEmpty" class="empty">
+                  No hay módulos para el filtro seleccionado.
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="section-head">
+                  <div>
+                    <h2>Alertas priorizadas</h2>
+                    <p id="alertsSubtitle">Mostrando alertas relevantes del rango elegido.</p>
+                  </div>
+                </div>
+                <div id="alertsList" class="alerts-list"></div>
+                <div id="alertsEmpty" class="empty">
+                  No hay alertas en este rango con los filtros actuales.
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="/static/auth-client.js?v=20260427-14"></script>
+    <script>
+      const state = {
+        dias: 30,
+        criticoDias: 7,
+        limite: 12,
+        incluirVencidos: false,
+        tipoProceso: "",
+        refreshMs: 5 * 60 * 1000,
+        nextRefreshAt: null,
+        knownTypes: [],
+      };
+
+      const refs = {
+        heroUpdatedAt: document.getElementById("heroUpdatedAt"),
+        metricTotalProcesses: document.getElementById("metricTotalProcesses"),
+        metricActiveProcesses: document.getElementById("metricActiveProcesses"),
+        metricTypes: document.getElementById("metricTypes"),
+        metricCritical: document.getElementById("metricCritical"),
+        metricUpcoming: document.getElementById("metricUpcoming"),
+        metricOverdue: document.getElementById("metricOverdue"),
+        sidebarActive: document.getElementById("sidebarActive"),
+        sidebarCritical: document.getElementById("sidebarCritical"),
+        sidebarRefresh: document.getElementById("sidebarRefresh"),
+        entitiesCount: document.getElementById("entitiesCount"),
+        nextRefresh: document.getElementById("nextRefresh"),
+        heroCriticalTitle: document.getElementById("heroCriticalTitle"),
+        heroCriticalCopy: document.getElementById("heroCriticalCopy"),
+        heroCriticalMetaOne: document.getElementById("heroCriticalMetaOne"),
+        heroCriticalMetaTwo: document.getElementById("heroCriticalMetaTwo"),
+        insightTopModule: document.getElementById("insightTopModule"),
+        insightTopModuleCopy: document.getElementById("insightTopModuleCopy"),
+        insightCoverage: document.getElementById("insightCoverage"),
+        insightCoverageCopy: document.getElementById("insightCoverageCopy"),
+        insightSignal: document.getElementById("insightSignal"),
+        insightSignalCopy: document.getElementById("insightSignalCopy"),
+        dias: document.getElementById("dias"),
+        criticoDias: document.getElementById("criticoDias"),
+        limite: document.getElementById("limite"),
+        tipoProceso: document.getElementById("tipoProceso"),
+        incluirVencidos: document.getElementById("incluirVencidos"),
+        applyBtn: document.getElementById("applyBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        moduleGrid: document.getElementById("moduleGrid"),
+        moduleEmpty: document.getElementById("moduleEmpty"),
+        alertsList: document.getElementById("alertsList"),
+        alertsEmpty: document.getElementById("alertsEmpty"),
+        alertsSubtitle: document.getElementById("alertsSubtitle"),
+      };
+
+      const dateTimeFormatter = new Intl.DateTimeFormat("es-CO", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      const dateOnlyFormatter = new Intl.DateTimeFormat("es-CO", {
+        dateStyle: "long",
+      });
+
+      function syncState() {
+        state.dias = Number(refs.dias.value || 30);
+        state.criticoDias = Number(refs.criticoDias.value || 7);
+        state.limite = Number(refs.limite.value || 12);
+        state.incluirVencidos = refs.incluirVencidos.checked;
+        state.tipoProceso = refs.tipoProceso.value;
+      }
+
+      function buildUrl() {
+        const params = new URLSearchParams({
+          dias: String(state.dias),
+          critico_dias: String(state.criticoDias),
+          limite: String(state.limite),
+          incluir_vencidos: String(state.incluirVencidos),
+        });
+        if (state.tipoProceso) {
+          params.set("tipo_proceso", state.tipoProceso);
+        }
+        return `/api/v1/dashboard/resumen?${params.toString()}`;
+      }
+
+      function severityLabel(severity) {
+        return {
+          vencido: "Vencido",
+          hoy: "Hoy",
+          critico: "Crítico",
+          proximo: "Próximo",
+        }[severity] || severity;
+      }
+
+      function relativeDays(days) {
+        if (days < 0) return `Venció hace ${Math.abs(days)} día${Math.abs(days) === 1 ? "" : "s"}`;
+        if (days === 0) return "Vence hoy";
+        if (days === 1) return "Vence mañana";
+        return `Faltan ${days} días`;
+      }
+
+      function populateTypeOptions(typeSummaries) {
+        if (!state.knownTypes.length) {
+          state.knownTypes = typeSummaries.map((item) => ({
+            code: item.tipo_proceso_codigo,
+            name: item.tipo_proceso_nombre,
+          }));
+        }
+
+        const currentValue = state.tipoProceso;
+        refs.tipoProceso.innerHTML = '<option value="">Todos</option>';
+        for (const type of state.knownTypes) {
+          const option = document.createElement("option");
+          option.value = type.code;
+          option.textContent = `${type.name} (${type.code})`;
+          refs.tipoProceso.append(option);
+        }
+        refs.tipoProceso.value = currentValue;
+      }
+
+      function renderOverview(data) {
+        refs.heroUpdatedAt.textContent = dateTimeFormatter.format(new Date(data.generated_at));
+        refs.metricTotalProcesses.textContent = data.overview.total_processes;
+        refs.metricActiveProcesses.textContent = data.overview.active_processes;
+        refs.metricTypes.textContent = data.overview.process_types;
+        refs.metricCritical.textContent = data.overview.critical_alerts;
+        refs.metricUpcoming.textContent = data.overview.upcoming_alerts;
+        refs.metricOverdue.textContent = data.overview.overdue_alerts;
+        refs.sidebarActive.textContent = data.overview.active_processes;
+        refs.sidebarCritical.textContent = data.overview.critical_alerts;
+        refs.entitiesCount.textContent = data.overview.entities_count;
+        refs.alertsSubtitle.textContent = data.selected_tipo_proceso
+          ? `Mostrando alertas relevantes para ${data.selected_tipo_proceso}.`
+          : "Mostrando alertas relevantes de todos los módulos.";
+
+        const criticalItem = data.top_alerts.find((item) => item.severity === "critico" || item.severity === "hoy") || data.top_alerts[0];
+        if (criticalItem) {
+          refs.heroCriticalTitle.textContent = `${criticalItem.numero_expediente} · ${severityLabel(criticalItem.severity)}`;
+          refs.heroCriticalCopy.textContent = `${criticalItem.tipo_proceso_nombre} en ${criticalItem.entidad_afectada || "entidad sin registrar"}. ${relativeDays(criticalItem.days_remaining)} por ${criticalItem.source_label.toLowerCase()}.`;
+          refs.heroCriticalMetaOne.textContent = dateOnlyFormatter.format(new Date(criticalItem.due_date + "T00:00:00"));
+          refs.heroCriticalMetaTwo.textContent = criticalItem.source_label;
+        } else {
+          refs.heroCriticalTitle.textContent = "Sin alertas críticas en este momento";
+          refs.heroCriticalCopy.textContent = "No hay procesos priorizados dentro del rango y filtros seleccionados.";
+          refs.heroCriticalMetaOne.textContent = `Rango actual: ${data.window_days} días`;
+          refs.heroCriticalMetaTwo.textContent = data.selected_tipo_proceso || "Todos los módulos";
+        }
+
+        const topModule = data.type_summaries[0];
+        if (topModule) {
+          refs.insightTopModule.textContent = `${topModule.tipo_proceso_nombre} · ${topModule.total_alerts} alerta(s)`;
+          refs.insightTopModuleCopy.textContent = `${topModule.active_processes} proceso(s) activos y ${topModule.critical_alerts} alerta(s) crítica(s) en este módulo.`;
+        } else {
+          refs.insightTopModule.textContent = "Sin datos";
+          refs.insightTopModuleCopy.textContent = "Aún no hay información suficiente para destacar un módulo.";
+        }
+
+        refs.insightCoverage.textContent = `${data.overview.total_processes} procesos · ${data.overview.entities_count} entidades`;
+        refs.insightCoverageCopy.textContent = data.selected_tipo_proceso
+          ? `El filtro actual concentra la lectura en ${data.selected_tipo_proceso}.`
+          : "El tablero resume todos los módulos registrados en la base.";
+
+        if (data.overview.critical_alerts > 0) {
+          refs.insightSignal.textContent = "Atención inmediata";
+          refs.insightSignalCopy.textContent = `Hay ${data.overview.critical_alerts} alerta(s) crítica(s) que requieren revisión prioritaria.`;
+        } else if (data.overview.upcoming_alerts > 0) {
+          refs.insightSignal.textContent = "Seguimiento activo";
+          refs.insightSignalCopy.textContent = `Hay ${data.overview.upcoming_alerts} alerta(s) próximas dentro del rango configurado.`;
+        } else {
+          refs.insightSignal.textContent = "Operación estable";
+          refs.insightSignalCopy.textContent = "No hay alertas próximas visibles en el rango actual.";
+        }
+      }
+
+      function createModuleStat(label, value) {
+        const box = document.createElement("div");
+        box.className = "stat-box";
+        box.innerHTML = `<div class="k">${label}</div><div class="v">${value}</div>`;
+        return box;
+      }
+
+      function renderModules(typeSummaries) {
+        refs.moduleGrid.innerHTML = "";
+        refs.moduleEmpty.classList.toggle("visible", typeSummaries.length === 0);
+
+        for (const item of typeSummaries) {
+          const article = document.createElement("article");
+          article.className = "module-card";
+
+          const hasAlerts = item.total_alerts > 0;
+          article.innerHTML = `
+            <div class="module-title">
+              <div>
+                <div class="module-code">${item.tipo_proceso_codigo}</div>
+                <strong>${item.tipo_proceso_nombre}</strong>
+              </div>
+              <div class="badge ${hasAlerts ? "has-alerts" : "clean"}">
+                ${hasAlerts ? `${item.total_alerts} alerta(s)` : "Sin alertas"}
+              </div>
+            </div>
+          `;
+
+          const stats = document.createElement("div");
+          stats.className = "module-stats";
+          stats.append(
+            createModuleStat("Procesos", item.total_processes),
+            createModuleStat("Activos", item.active_processes),
+            createModuleStat("Críticas", item.critical_alerts),
+            createModuleStat("Próximas", item.upcoming_alerts),
+            createModuleStat("Vencidas", item.overdue_alerts),
+            createModuleStat("Cerrados", item.closed_processes)
+          );
+
+          article.append(stats);
+          refs.moduleGrid.append(article);
+        }
+      }
+
+      function renderAlerts(alerts) {
+        refs.alertsList.innerHTML = "";
+        refs.alertsEmpty.classList.toggle("visible", alerts.length === 0);
+
+        for (const item of alerts) {
+          const article = document.createElement("article");
+          article.className = "alert-item";
+          article.innerHTML = `
+            <div class="alert-head">
+              <div>
+                <strong>${item.numero_expediente}</strong>
+                <div class="alert-entity">${item.tipo_proceso_nombre} · ${item.entidad_afectada || "Entidad sin registrar"}</div>
+              </div>
+              <div class="severity ${item.severity}">${severityLabel(item.severity)}</div>
+            </div>
+          `;
+
+          const meta = document.createElement("div");
+          meta.className = "alert-meta";
+          const chips = [
+            item.source_label,
+            dateOnlyFormatter.format(new Date(item.due_date + "T00:00:00")),
+            relativeDays(item.days_remaining),
+          ];
+          if (item.estado_proceso_nombre) chips.push(item.estado_proceso_nombre);
+          for (const chipText of chips) {
+            const chip = document.createElement("div");
+            chip.className = "alert-chip";
+            chip.textContent = chipText;
+            meta.append(chip);
+          }
+          article.append(meta);
+          refs.alertsList.append(article);
+        }
+      }
+
+      function resetFilters() {
+        refs.dias.value = 30;
+        refs.criticoDias.value = 7;
+        refs.limite.value = 12;
+        refs.tipoProceso.value = "";
+        refs.incluirVencidos.checked = false;
+        syncState();
+        loadDashboard();
+      }
+
+      function scheduleRefresh() {
+        state.nextRefreshAt = Date.now() + state.refreshMs;
+      }
+
+      function updateCountdown() {
+        if (!state.nextRefreshAt) {
+          refs.nextRefresh.textContent = "5 minutos";
+          refs.sidebarRefresh.textContent = "5m";
+          return;
+        }
+        const remaining = Math.max(0, state.nextRefreshAt - Date.now());
+        const seconds = Math.ceil(remaining / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const value = `${minutes}m ${String(seconds % 60).padStart(2, "0")}s`;
+        refs.nextRefresh.textContent = value;
+        refs.sidebarRefresh.textContent = value;
+      }
+
+      async function loadDashboard() {
+        syncState();
+        try {
+          const data = await window.controlFiscalAuth.fetchJson(buildUrl());
+          populateTypeOptions(data.type_summaries);
+          renderOverview(data);
+          renderModules(data.type_summaries);
+          renderAlerts(data.top_alerts);
+          scheduleRefresh();
+        } catch (error) {
+          refs.alertsEmpty.classList.add("visible");
+          refs.alertsEmpty.textContent = error.message;
+        }
+      }
+
+      refs.applyBtn.addEventListener("click", loadDashboard);
+      refs.resetBtn.addEventListener("click", resetFilters);
+
+      setInterval(() => {
+        updateCountdown();
+        if (state.nextRefreshAt && Date.now() >= state.nextRefreshAt) {
+          loadDashboard();
+        }
+      }, 1000);
+
+      async function boot() {
+        const user = await window.controlFiscalAuth.loadCurrentUser();
+        window.controlFiscalAuth.fillSessionSlot({
+          user,
+          nameId: "sessionName",
+          roleId: "sessionRole",
+          logoutId: "logoutBtn",
+        });
+        window.controlFiscalAuth.syncAdminVisibility(user);
+        await window.controlFiscalAuth.mountNotificationBell(user);
+        await loadDashboard();
+      }
+
+      boot();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4265 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Procesos | Control Fiscal</title>
+    <style>
+      :root {
+        --bg: #eef7ff;
+        --paper: rgba(255, 255, 255, 0.96);
+        --ink: #07163f;
+        --muted: #496391;
+        --line: rgba(0, 36, 143, 0.12);
+        --navy: #00248f;
+        --blue: #007bff;
+        --blue-soft: rgba(184, 234, 255, 0.58);
+        --ice: #b8eaff;
+        --shadow: 0 22px 55px rgba(0, 36, 143, 0.14);
+        --radius-lg: 28px;
+        --radius-md: 20px;
+        --radius-sm: 14px;
+        font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 0% 0%, rgba(184, 234, 255, 0.84), transparent 34%),
+          radial-gradient(circle at 100% 0%, rgba(0, 123, 255, 0.12), transparent 28%),
+          linear-gradient(180deg, #f9fdff 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 26px 20px 56px;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        display: grid;
+        justify-items: center;
+        width: 100%;
+        max-width: 290px;
+        padding: 14px 12px;
+        overflow: hidden;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(184, 234, 255, 0.42);
+        box-shadow: 0 16px 28px rgba(0, 36, 143, 0.12);
+      }
+
+      .brand-mark {
+        width: 100%;
+        max-width: 240px;
+        overflow: hidden;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.98);
+      }
+
+      .brand-mark img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 24px;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .session-box {
+        display: grid;
+        gap: 8px;
+        min-width: 220px;
+        padding: 14px 16px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        box-shadow: 0 14px 26px rgba(0, 36, 143, 0.08);
+      }
+
+      .session-name {
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .session-role {
+        width: fit-content;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(184, 234, 255, 0.72);
+        color: var(--navy);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .logout-button {
+        width: fit-content;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 800;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--navy), var(--blue));
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(33, 71, 96, 0.12);
+        color: var(--navy);
+        background: rgba(255, 255, 255, 0.68);
+        font-weight: 700;
+      }
+
+      .nav-links a.active {
+        background: var(--navy);
+        color: white;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 30px;
+        border-radius: 34px;
+        background:
+          linear-gradient(150deg, rgba(0, 36, 143, 0.97), rgba(0, 123, 255, 0.88)),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+        color: #fff9f2;
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -70px;
+        top: -50px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(184, 234, 255, 0.3);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        letter-spacing: -0.045em;
+      }
+
+      .hero p {
+        max-width: 900px;
+        margin: 12px 0 0;
+        color: rgba(255, 249, 242, 0.88);
+        font-size: 1rem;
+      }
+
+      .hero-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .pill {
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 249, 242, 0.08);
+        border: 1px solid rgba(255, 249, 242, 0.14);
+        color: #fff9f2;
+        font-size: 0.92rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .hero-button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .hero-button.primary {
+        background: #ffffff;
+        color: var(--navy);
+      }
+
+      .hero-button.secondary {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .hero-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .feedback {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(184, 234, 255, 0.92);
+        color: var(--navy);
+        border: 1px solid rgba(0, 123, 255, 0.18);
+        font-weight: 700;
+      }
+
+      .feedback.error {
+        background: rgba(255, 232, 232, 0.96);
+        color: #8f0021;
+        border-color: rgba(143, 0, 33, 0.18);
+      }
+
+      .filters,
+      .panel {
+        margin-top: 20px;
+        border-radius: 26px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        box-shadow: 0 18px 34px rgba(0, 36, 143, 0.08);
+      }
+
+      .filters {
+        padding: 18px;
+      }
+
+      .editor-panel {
+        padding: 18px;
+      }
+
+      .filters-grid {
+        display: grid;
+        grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(150px, 1fr)) auto;
+        gap: 12px;
+        align-items: end;
+      }
+
+      .report-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(0, 36, 143, 0.08);
+      }
+
+      .report-note {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+
+      .field label {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .session-inline {
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        background: rgba(184, 234, 255, 0.2);
+      }
+
+      .session-inline strong {
+        color: var(--navy);
+      }
+
+      .helper-note {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .field-help {
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      #editorEntidadBusqueda {
+        background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+        border: 1px solid rgba(0, 123, 255, 0.22);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          0 10px 22px rgba(0, 36, 143, 0.06);
+      }
+
+      #editorEntidadBusqueda:focus {
+        outline: none;
+        border-color: rgba(0, 123, 255, 0.42);
+        box-shadow:
+          0 0 0 4px rgba(184, 234, 255, 0.75),
+          0 14px 28px rgba(0, 36, 143, 0.1);
+      }
+
+      .entity-search-results {
+        display: grid;
+        gap: 8px;
+        margin-top: 2px;
+        padding: 10px;
+        border: 1px solid rgba(0, 36, 143, 0.12);
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #f7fcff 100%);
+        box-shadow:
+          0 18px 32px rgba(0, 36, 143, 0.08),
+          0 2px 0 rgba(255, 255, 255, 0.92) inset;
+        max-height: 220px;
+        overflow: auto;
+      }
+
+      .entity-search-results[hidden] {
+        display: none;
+      }
+
+      .entity-search-item {
+        width: 100%;
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%);
+        text-align: left;
+        cursor: pointer;
+        color: var(--ink);
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .entity-search-item:hover,
+      .entity-search-item:focus-visible {
+        background: #eefdff;
+        border-color: rgba(0, 123, 255, 0.28);
+        outline: none;
+        transform: translateY(-1px);
+      }
+
+      .entity-search-item strong {
+        color: var(--navy);
+      }
+
+      .entity-search-item span {
+        color: #35527f;
+        font-size: 0.84rem;
+      }
+
+      .entity-search-empty {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+        border: 1px dashed rgba(0, 123, 255, 0.18);
+        color: #35527f;
+        font-size: 0.86rem;
+      }
+
+      .entity-selection-card {
+        display: grid;
+        gap: 8px;
+        padding: 12px 14px;
+        border: 1px solid rgba(0, 123, 255, 0.18);
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #f4fbff 100%);
+        box-shadow: 0 10px 20px rgba(0, 36, 143, 0.05);
+      }
+
+      .entity-selection-card[hidden] {
+        display: none;
+      }
+
+      .entity-selection-card strong {
+        color: var(--navy);
+      }
+
+      .entity-selection-meta {
+        color: #35527f;
+        font-size: 0.84rem;
+      }
+
+      .responsable-picker {
+        display: grid;
+        gap: 10px;
+      }
+
+      .responsable-search-input {
+        background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+        border: 1px solid rgba(0, 123, 255, 0.22);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          0 10px 22px rgba(0, 36, 143, 0.06);
+      }
+
+      .responsable-search-input:focus {
+        outline: none;
+        border-color: rgba(0, 123, 255, 0.42);
+        box-shadow:
+          0 0 0 4px rgba(184, 234, 255, 0.75),
+          0 14px 28px rgba(0, 36, 143, 0.1);
+      }
+
+      .responsable-search-results {
+        display: grid;
+        gap: 8px;
+        margin-top: 2px;
+        padding: 10px;
+        border: 1px solid rgba(0, 36, 143, 0.12);
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #f7fcff 100%);
+        box-shadow:
+          0 18px 32px rgba(0, 36, 143, 0.08),
+          0 2px 0 rgba(255, 255, 255, 0.92) inset;
+        max-height: 220px;
+        overflow: auto;
+      }
+
+      .responsable-search-item {
+        width: 100%;
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%);
+        text-align: left;
+        cursor: pointer;
+        color: var(--ink);
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .responsable-search-item:hover,
+      .responsable-search-item:focus-visible {
+        background: #eefdff;
+        border-color: rgba(0, 123, 255, 0.28);
+        outline: none;
+        transform: translateY(-1px);
+      }
+
+      .responsable-search-item strong {
+        color: var(--navy);
+      }
+
+      .responsable-search-item span {
+        color: #35527f;
+        font-size: 0.84rem;
+      }
+
+      .workload-panel {
+        padding: 18px;
+      }
+
+      .workload-summary {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .workload-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .workload-card {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+        padding: 16px;
+        border: 1px solid rgba(0, 36, 143, 0.1);
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 251, 255, 0.96));
+        text-align: left;
+        color: var(--ink);
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(0, 36, 143, 0.06);
+        transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+      }
+
+      .workload-card:hover,
+      .workload-card:focus-visible {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 28px rgba(0, 36, 143, 0.1);
+        border-color: rgba(0, 123, 255, 0.3);
+        outline: none;
+      }
+
+      .workload-card.active {
+        border-color: rgba(0, 123, 255, 0.42);
+        box-shadow: 0 18px 32px rgba(0, 36, 143, 0.12);
+      }
+
+      .workload-card.disabled {
+        cursor: default;
+        opacity: 0.84;
+      }
+
+      .workload-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .workload-card strong {
+        display: block;
+        color: var(--navy);
+        font-size: 1rem;
+      }
+
+      .workload-card-meta {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .workload-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .workload-stat {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(184, 234, 255, 0.22);
+      }
+
+      .workload-stat-label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .workload-stat-value {
+        display: block;
+        margin-top: 6px;
+        color: var(--navy);
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .entity-create-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .entity-create-grid[hidden] {
+        display: none;
+      }
+
+      .entity-create-button {
+        justify-self: start;
+      }
+
+      .field-actions-inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .mini-button,
+      .mini-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .mini-button {
+        width: auto !important;
+        border: 1px solid rgba(0, 36, 143, 0.12);
+        background: rgba(184, 234, 255, 0.42);
+        color: var(--navy);
+        cursor: pointer;
+      }
+
+      .mini-link {
+        border: 1px solid rgba(0, 123, 255, 0.18);
+        background: rgba(0, 123, 255, 0.08);
+        color: var(--navy);
+      }
+
+      .field input,
+      .field select,
+      .field textarea,
+      .field button {
+        width: 100%;
+        border: 1px solid rgba(0, 36, 143, 0.12);
+        border-radius: 14px;
+        padding: 11px 14px;
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+      }
+
+      .field textarea {
+        min-height: 64px;
+        resize: vertical;
+      }
+
+      .editor-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+
+      .editor-section {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(0, 36, 143, 0.08);
+      }
+
+      .editor-section h3 {
+        margin: 0 0 6px;
+        color: var(--navy);
+        font-size: 1rem;
+      }
+
+      .editor-section p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .editor-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
+
+      .field button,
+      .action-button {
+        cursor: pointer;
+        border: 0;
+        background: linear-gradient(135deg, var(--navy), var(--blue));
+        color: white;
+        font-weight: 800;
+      }
+
+      .field button.secondary,
+      .action-button.secondary {
+        background: rgba(184, 234, 255, 0.7);
+        color: var(--navy);
+        border: 1px solid rgba(0, 123, 255, 0.18);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(500px, 620px) minmax(0, 1fr);
+        gap: 24px;
+        margin-top: 20px;
+        align-items: start;
+      }
+
+      .workspace-shell {
+        margin-top: 20px;
+      }
+
+      .list-panel {
+        padding: 26px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 252, 255, 0.94));
+        border-radius: 32px;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .panel-header h2,
+      .detail-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        letter-spacing: -0.03em;
+      }
+
+      .panel-subtitle {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .count-chip {
+        padding: 9px 15px;
+        border-radius: 999px;
+        background: rgba(184, 234, 255, 0.72);
+        color: var(--navy);
+        font-weight: 800;
+        font-size: 0.94rem;
+      }
+
+      .process-list {
+        display: grid;
+        gap: 16px;
+        max-height: calc(100vh - 360px);
+        overflow: auto;
+        padding-right: 10px;
+      }
+
+      .process-list-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.92fr) minmax(0, 0.95fr);
+        gap: 20px;
+        padding: 2px 16px 10px;
+        color: var(--muted);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .process-list-head span {
+        min-width: 0;
+        display: block;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+      }
+
+      .process-item {
+        width: 100%;
+        text-align: left;
+        border: 1px solid rgba(0, 36, 143, 0.1);
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(249, 252, 255, 0.96));
+        padding: 22px;
+        cursor: pointer;
+        transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .process-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 18px;
+        bottom: 18px;
+        width: 5px;
+        border-radius: 999px;
+        background: transparent;
+        transition: background 140ms ease;
+      }
+
+      .process-item:hover,
+      .process-item.active {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 30px rgba(0, 36, 143, 0.12);
+        border-color: rgba(0, 123, 255, 0.28);
+      }
+
+      .process-item.active {
+        border-color: rgba(0, 123, 255, 0.24);
+      }
+
+      .process-item:hover::before,
+      .process-item.active::before {
+        background: linear-gradient(180deg, var(--navy), var(--blue));
+      }
+
+      .process-item.deleted {
+        opacity: 0.78;
+        border-style: dashed;
+        background: rgba(157, 31, 63, 0.05);
+      }
+
+      .process-item strong {
+        display: block;
+        font-size: 1.16rem;
+        color: var(--navy);
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        letter-spacing: -0.03em;
+      }
+
+      .process-item-headline {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+
+      .process-item-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: linear-gradient(180deg, rgba(184, 234, 255, 0.95), rgba(255, 255, 255, 0.98));
+        color: var(--blue);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
+      }
+
+      .process-item-icon svg {
+        width: 21px;
+        height: 21px;
+        display: block;
+      }
+
+      .process-item-side-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 12px;
+      }
+
+      .process-item-arrow {
+        color: #7f94bb;
+        font-size: 2.1rem;
+        line-height: 0.9;
+        font-weight: 400;
+      }
+
+      .process-item-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.92fr) minmax(0, 0.95fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .process-item-main,
+      .process-item-side {
+        min-width: 0;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+
+      .process-item-side {
+        padding-left: 20px;
+        border-left: 1px solid rgba(0, 36, 143, 0.08);
+      }
+
+      .process-mini-group {
+        display: grid;
+        gap: 4px;
+      }
+
+      .process-mini-label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        line-height: 1.25;
+      }
+
+      .process-mini-value {
+        color: var(--ink);
+        font-size: 0.98rem;
+        line-height: 1.45;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      .process-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .process-tag,
+      .status-tag {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+
+      .process-tag {
+        background: rgba(184, 234, 255, 0.76);
+        color: var(--navy);
+      }
+
+      .status-tag {
+        background: rgba(0, 123, 255, 0.1);
+        color: var(--navy);
+      }
+
+      .status-tag.closed {
+        background: rgba(0, 36, 143, 0.12);
+      }
+
+      .status-tag.deleted {
+        background: rgba(157, 31, 63, 0.12);
+        color: #8f1238;
+      }
+
+      .process-item-main .process-mini-group {
+        margin-top: 2px;
+      }
+
+      .process-item p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .list-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 6px 0 12px;
+      }
+
+      .list-toolbar .field-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .list-toolbar select {
+        border-radius: 999px;
+        border: 1px solid rgba(0, 36, 143, 0.14);
+        background: rgba(255, 255, 255, 0.95);
+        padding: 8px 12px;
+        color: var(--ink);
+      }
+
+      .pagination-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .pagination-summary {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .pagination-actions {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .pagination-actions button {
+        border: none;
+        border-radius: 999px;
+        padding: 10px 14px;
+        background: rgba(184, 234, 255, 0.72);
+        color: var(--navy);
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .pagination-actions button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .pagination-pages {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .pagination-page,
+      .pagination-ellipsis {
+        min-width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 36, 143, 0.1);
+        background: rgba(255, 255, 255, 0.96);
+        color: var(--navy);
+        font-weight: 800;
+        font-size: 0.9rem;
+      }
+
+      .pagination-page {
+        cursor: pointer;
+      }
+
+      .pagination-page.active {
+        background: linear-gradient(135deg, var(--navy), var(--blue));
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 10px 20px rgba(0, 36, 143, 0.14);
+      }
+
+      .pagination-ellipsis {
+        color: var(--muted);
+        border-style: dashed;
+      }
+
+      .search-helper {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .detail-panel {
+        padding: 26px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 251, 255, 0.94));
+        border-radius: 32px;
+      }
+
+      .empty-state {
+        padding: 28px;
+        border-radius: 24px;
+        background: rgba(184, 234, 255, 0.32);
+        color: var(--muted);
+      }
+
+      .detail-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px 22px;
+        padding: 8px 0 22px;
+        border-radius: 0;
+        border: 0;
+        border-bottom: 1px solid rgba(0, 36, 143, 0.1);
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .detail-summary-main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 18px;
+        min-width: 0;
+        flex: 1 1 520px;
+      }
+
+      .detail-summary-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .detail-identity {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .detail-icon-bubble {
+        width: 48px;
+        height: 48px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 50%;
+        background: linear-gradient(180deg, rgba(184, 234, 255, 0.95), rgba(255, 255, 255, 0.98));
+        color: var(--blue);
+        flex: 0 0 auto;
+        border: 1px solid rgba(0, 123, 255, 0.14);
+      }
+
+      .detail-icon-bubble svg {
+        width: 24px;
+        height: 24px;
+        display: block;
+      }
+
+      .detail-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--navy);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .detail-title {
+        margin: 0;
+        color: var(--navy);
+        font-size: clamp(1.75rem, 2.7vw, 2.25rem);
+        line-height: 1.05;
+        letter-spacing: -0.05em;
+      }
+
+      .detail-subtitle {
+        margin: 0;
+        color: #476190;
+        font-size: 1rem;
+        line-height: 1.35;
+      }
+
+      .detail-summary-side {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px 18px;
+        flex: 0 1 auto;
+      }
+
+      .detail-divider {
+        width: 1px;
+        height: 56px;
+        background: rgba(0, 36, 143, 0.12);
+      }
+
+      .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      .detail-actions .action-button,
+      .detail-actions .action-button.secondary {
+        padding: 12px 18px;
+        border-radius: 14px;
+      }
+
+      .detail-header {
+        display: grid;
+        gap: 16px;
+      }
+
+      .detail-header p {
+        margin: 10px 0 0;
+        color: var(--muted);
+      }
+
+      .detail-grid,
+      .action-grid,
+      .timeline-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+      }
+
+      .info-card,
+      .action-card,
+      .timeline-card {
+        padding: 22px;
+        border-radius: 24px;
+        border: 1px solid rgba(0, 36, 143, 0.1);
+        background: rgba(255, 255, 255, 0.97);
+        box-shadow: 0 12px 28px rgba(0, 36, 143, 0.05);
+      }
+
+      .info-card h3,
+      .action-card h3,
+      .timeline-card h3 {
+        margin: 0 0 14px;
+        font-size: 1.08rem;
+        color: var(--navy);
+        letter-spacing: -0.02em;
+      }
+
+      .card-subtitle {
+        margin: -6px 0 18px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+
+      .kv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px 18px;
+      }
+
+      .kv {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+        padding: 0 0 14px;
+        border-bottom: 1px solid rgba(0, 36, 143, 0.08);
+        min-width: 0;
+      }
+
+      .kv-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: var(--navy);
+      }
+
+      .kv-icon svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+      }
+
+      .kv-icon.blue {
+        background: rgba(184, 234, 255, 0.7);
+        color: var(--blue);
+      }
+
+      .kv-icon.purple {
+        background: rgba(222, 217, 255, 0.62);
+        color: #6250d9;
+      }
+
+      .kv-icon.green {
+        background: rgba(210, 243, 229, 0.88);
+        color: #1c9a65;
+      }
+
+      .kv-icon.gold {
+        background: rgba(255, 240, 204, 0.85);
+        color: #c98a00;
+      }
+
+      .kv-body {
+        min-width: 0;
+        display: grid;
+        gap: 6px;
+      }
+
+      .kv .k {
+        color: var(--muted);
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .kv .v {
+        margin-top: 7px;
+        font-size: 1.03rem;
+        font-weight: 700;
+        line-height: 1.45;
+        word-break: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 12px;
+      }
+
+      .timeline-item {
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(184, 234, 255, 0.18);
+        border: 1px solid rgba(0, 36, 143, 0.08);
+      }
+
+      .detail-note {
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 18px 20px;
+        border-radius: 22px;
+        border: 1px solid rgba(0, 36, 143, 0.1);
+        background: linear-gradient(180deg, rgba(245, 250, 255, 0.98), rgba(255, 255, 255, 0.96));
+      }
+
+      .detail-note-main {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .detail-note-icon {
+        width: 40px;
+        height: 40px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(0, 123, 255, 0.1);
+        color: var(--navy);
+        flex: 0 0 auto;
+      }
+
+      .detail-note-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .detail-note strong {
+        display: block;
+        color: var(--navy);
+        font-size: 1rem;
+      }
+
+      .detail-note span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .detail-note-dismiss {
+        color: #9cb0d2;
+        font-size: 1.6rem;
+        line-height: 1;
+      }
+
+      .timeline-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .timeline-item strong {
+        color: var(--navy);
+      }
+
+      .timeline-item p {
+        margin: 8px 0 0;
+        color: var(--ink);
+        white-space: pre-wrap;
+      }
+
+      .mini-meta {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .mini-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .mini-action {
+        border: 0;
+        border-radius: 999px;
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 800;
+        cursor: pointer;
+        color: white;
+        background: linear-gradient(135deg, var(--navy), var(--blue));
+      }
+
+      .mini-action.secondary {
+        color: var(--navy);
+        background: rgba(184, 234, 255, 0.72);
+        border: 1px solid rgba(0, 123, 255, 0.18);
+      }
+
+      .linked-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .linked-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(184, 234, 255, 0.22);
+      }
+
+      .linked-item button {
+        border: 0;
+        background: transparent;
+        color: var(--navy);
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      .full-width {
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 1180px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .process-list {
+          max-height: none;
+        }
+
+        .detail-summary,
+        .detail-grid,
+        .action-grid,
+        .timeline-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .detail-summary-side {
+          justify-content: flex-start;
+        }
+
+        .detail-divider {
+          display: none;
+        }
+
+        .detail-actions {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .process-list-head {
+          display: none;
+        }
+
+        .process-item-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .process-item-side {
+          padding-left: 0;
+          padding-top: 14px;
+          border-left: 0;
+          border-top: 1px solid rgba(0, 36, 143, 0.08);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .filters-grid,
+        .editor-grid,
+        .detail-grid,
+        .action-grid,
+        .timeline-grid,
+        .kv-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          padding: 18px 14px 42px;
+        }
+
+        .hero,
+        .panel,
+        .filters {
+          border-radius: 24px;
+        }
+
+        .brand {
+          max-width: 260px;
+        }
+
+        .brand-mark {
+          max-width: 210px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="/static/marca-contraloria-popayan.png" alt="Contraloría Municipal de Popayán" />
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/procesos" class="active">Procesos</a>
+          <a href="/dashboard/alertas">Centro de alertas</a>
+          <a href="/perfil">Mi perfil</a>
+          <a href="/usuarios" data-admin-nav hidden>Usuarios</a>
+          <a href="/entidades" data-admin-nav hidden>Entidades</a>
+          <a href="/auditoria" data-admin-nav hidden>Auditoría</a>
+          <a href="/respaldos" data-admin-nav hidden>Respaldos</a>
+          <a href="/papelera" data-admin-nav hidden>Papelera</a>
+        </nav>
+        <div class="session-box">
+          <div class="session-name" id="sessionName">Cargando usuario...</div>
+          <div class="session-role" id="sessionRole">Sesión</div>
+          <button id="logoutBtn" class="logout-button" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <section class="hero">
+        <h1>Gestión de Procesos</h1>
+        <p>
+          Aquí vas a ver el historial real de cada expediente, gestionar etapas manuales,
+          mover casos entre módulos y sacar reportes filtrados por estado, responsable
+          o vencimiento.
+        </p>
+        <div class="hero-pills">
+          <div class="pill">Historial de cambios por proceso</div>
+          <div class="pill">Etapas manuales y cierre de etapas</div>
+          <div class="pill">Transiciones entre módulos</div>
+          <div class="pill">Reportes CSV por filtros</div>
+        </div>
+        <div class="hero-actions">
+          <button id="createProcessBtn" class="hero-button primary" type="button">Nuevo proceso</button>
+          <button id="editProcessBtn" class="hero-button secondary" type="button" disabled>
+            Editar proceso seleccionado
+          </button>
+        </div>
+        <div id="feedback" class="feedback" hidden></div>
+      </section>
+
+      <section id="editorPanel" class="panel editor-panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 id="editorTitle">Nuevo proceso</h2>
+            <div id="editorSubtitle" class="panel-subtitle">
+              Diligencia los datos base del expediente y el sistema crea el registro del módulo correspondiente.
+            </div>
+          </div>
+        </div>
+        <form id="editorForm">
+          <div class="editor-grid">
+            <div class="field">
+              <label for="editorTipoProceso">Tipo de proceso</label>
+              <select id="editorTipoProceso" name="tipo_proceso_id" required></select>
+            </div>
+            <div class="field">
+              <label for="editorEstado">Estado</label>
+              <select id="editorEstado" name="estado_proceso_id"></select>
+            </div>
+            <div class="field">
+              <label>Sesión actual</label>
+              <div class="session-inline">
+                <strong id="editorActorName">Cargando usuario...</strong>
+                <span id="editorActorRole" class="session-role">Sesión</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="editorExpediente">Número de expediente</label>
+              <input id="editorExpediente" name="numero_expediente" type="text" required />
+            </div>
+            <div class="field">
+              <label for="editorRelacionado">Expediente relacionado</label>
+              <input id="editorRelacionado" name="numero_expediente_relacionado" type="text" />
+            </div>
+            <div class="field full-width">
+              <label for="editorEntidadBusqueda">Buscar entidad existente</label>
+              <input
+                id="editorEntidadBusqueda"
+                name="entidad_afectada_busqueda"
+                type="text"
+                autocomplete="off"
+                placeholder="Busca por NIT o nombre"
+              />
+              <div id="editorEntidadSeleccion" class="entity-selection-card" hidden></div>
+              <div id="editorEntidadResultados" class="entity-search-results" hidden></div>
+              <div class="field-help">
+                Primero busca la entidad por NIT o nombre. Si no existe, créala abajo con nombre y NIT.
+              </div>
+              <div class="field-actions-inline">
+                <button id="useTypedEntityBtn" class="mini-button entity-create-button" type="button" hidden>
+                  Copiar búsqueda a nueva entidad
+                </button>
+                <button id="refreshEntitiesBtn" class="mini-button" type="button">Actualizar entidades</button>
+                <a id="manageEntitiesLink" class="mini-link" href="/entidades" data-admin-nav hidden>Gestionar entidades</a>
+              </div>
+              <div id="editorEntidadNuevaGrid" class="entity-create-grid">
+                <div class="field">
+                  <label for="editorEntidadNuevaNombre">Nombre nueva entidad</label>
+                  <input
+                    id="editorEntidadNuevaNombre"
+                    name="entidad_afectada_nueva_nombre"
+                    type="text"
+                    placeholder="Ejemplo: Alcaldía de Popayán"
+                  />
+                </div>
+                <div class="field">
+                  <label for="editorEntidadNuevaNit">NIT nueva entidad</label>
+                  <input
+                    id="editorEntidadNuevaNit"
+                    name="entidad_afectada_nueva_nit"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="Ejemplo: 891580006"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="editorFechaHecho">Fecha del hecho</label>
+              <input id="editorFechaHecho" name="fecha_hecho" type="date" />
+            </div>
+            <div class="field">
+              <label for="editorFechaInicio">Fecha de inicio</label>
+              <input id="editorFechaInicio" name="fecha_inicio" type="date" />
+            </div>
+            <div class="field">
+              <label for="editorFechaCaducidad">Fecha de caducidad</label>
+              <input id="editorFechaCaducidad" name="fecha_caducidad" type="date" />
+            </div>
+            <div class="field">
+              <label for="editorFechaPrescripcion">Fecha de prescripción</label>
+              <input id="editorFechaPrescripcion" name="fecha_prescripcion" type="date" />
+            </div>
+            <div class="field full-width">
+              <label for="editorResponsableBusqueda">Responsable</label>
+              <div class="responsable-picker">
+                <input id="editorResponsable" name="responsable_id" type="hidden" />
+                <input
+                  id="editorResponsableBusqueda"
+                  class="responsable-search-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Busca por nombre, correo o rol"
+                />
+                <div id="editorResponsableSeleccion" class="entity-selection-card" hidden></div>
+                <div id="editorResponsableResultados" class="responsable-search-results" hidden></div>
+                <div class="field-actions-inline">
+                  <button id="editorResponsableClearBtn" class="mini-button" type="button" hidden>
+                    Quitar responsable
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="field full-width">
+              <label for="editorObservaciones">Observaciones</label>
+              <textarea id="editorObservaciones" name="observaciones" placeholder="Notas iniciales del caso."></textarea>
+            </div>
+          </div>
+          <div class="editor-section">
+            <h3>Campos del módulo</h3>
+            <p>
+              Este bloque cambia según el tipo de proceso para que puedas editar los datos propios
+              de Hallazgos, Indagación, PRF, Cobro Coactivo o PASF.
+            </p>
+            <div id="moduleEditorGrid" class="editor-grid"></div>
+          </div>
+          <div class="editor-actions">
+            <button id="cancelEditorBtn" class="action-button secondary" type="button">Cancelar</button>
+            <button id="saveEditorBtn" class="action-button" type="submit">Guardar proceso</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="filters">
+        <form id="filtersForm" class="filters-grid">
+          <div class="field">
+            <label for="searchInput">Buscar expediente o entidad</label>
+            <input id="searchInput" name="q" type="text" placeholder="Ejemplo: IP-03-2025 o Popayán" />
+          </div>
+          <div class="field">
+            <label for="tipoSelect">Tipo de proceso</label>
+            <select id="tipoSelect" name="tipo_proceso">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="estadoSelect">Estado</label>
+            <select id="estadoSelect" name="estado_proceso_id">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="responsableBusqueda">Responsable</label>
+            <div class="responsable-picker">
+              <input id="responsableSelect" name="responsable_id" type="hidden" />
+              <input
+                id="responsableBusqueda"
+                class="responsable-search-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Filtra por nombre, correo o rol"
+              />
+              <div id="responsableSeleccion" class="entity-selection-card" hidden></div>
+              <div id="responsableResultados" class="responsable-search-results" hidden></div>
+              <div class="field-actions-inline">
+                <button id="responsableClearBtn" class="mini-button" type="button" hidden>
+                  Todos los responsables
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="entidadSelect">Entidad</label>
+            <select id="entidadSelect" name="entidad_id">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fechaCampoSelect">Campo de fecha</label>
+            <select id="fechaCampoSelect" name="fecha_campo">
+              <option value="">Sin filtro</option>
+              <option value="fecha_hecho">Fecha del hecho</option>
+              <option value="fecha_inicio">Fecha de inicio</option>
+              <option value="fecha_caducidad">Fecha de caducidad</option>
+              <option value="fecha_prescripcion">Fecha de prescripción</option>
+              <option value="updated_at">Última actualización</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fechaDesdeInput">Fecha desde</label>
+            <input id="fechaDesdeInput" name="fecha_desde" type="date" />
+          </div>
+          <div class="field">
+            <label for="fechaHastaInput">Fecha hasta</label>
+            <input id="fechaHastaInput" name="fecha_hasta" type="date" />
+          </div>
+          <div class="field">
+            <label for="scopeSelect">Reporte rápido</label>
+            <select id="scopeSelect" name="scope">
+              <option value="">Todos</option>
+              <option value="vencidos">Vencidos</option>
+              <option value="proximos">Próximos</option>
+              <option value="archivados">Archivados</option>
+              <option value="papelera">Papelera</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="submit">Actualizar vista</button>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="clearFiltersBtn" type="button" class="secondary">Limpiar filtros</button>
+          </div>
+        </form>
+        <div class="search-helper">
+          La búsqueda se actualiza sola mientras escribes y los filtros quedan guardados para la próxima vez.
+        </div>
+        <div class="report-strip">
+          <div class="report-note">
+            Exporta el resultado actual en CSV, Excel o PDF usando los filtros por módulo,
+            estado, responsable, entidad y fechas.
+          </div>
+          <div class="editor-actions">
+            <button id="exportExcelBtn" class="action-button secondary" type="button">Exportar Excel</button>
+            <button id="exportPdfBtn" class="action-button secondary" type="button">Exportar PDF</button>
+            <button id="exportCsvBtn" class="action-button secondary" type="button">Exportar CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel workload-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Carga por responsable</h2>
+            <div class="panel-subtitle">
+              Revisa cuántos procesos lleva cada funcionario y usa una tarjeta para filtrar el listado.
+            </div>
+          </div>
+          <div id="responsableWorkloadCount" class="count-chip">0</div>
+        </div>
+        <div id="responsableWorkloadSummary" class="workload-summary">
+          Cargando distribución por funcionario...
+        </div>
+        <div id="responsableWorkloadList" class="workload-grid">
+          <div class="empty-state full-width">Cargando carga de trabajo...</div>
+        </div>
+      </section>
+
+      <section class="workspace-shell">
+        <section class="workspace">
+          <aside class="panel list-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Procesos cargados</h2>
+                <div class="panel-subtitle">Selecciona un caso para ver su historial y acciones.</div>
+              </div>
+              <div id="processCount" class="count-chip">0</div>
+            </div>
+            <div class="list-toolbar">
+              <div class="field-inline">
+                <label for="pageSizeSelect">Filas por página</label>
+                <select id="pageSizeSelect">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+              <div id="listSummary" class="pagination-summary">Cargando procesos...</div>
+            </div>
+            <div class="process-list-head">
+              <span>Expediente</span>
+              <span>Estado y módulo</span>
+              <span>Responsable</span>
+            </div>
+            <div id="processList" class="process-list"></div>
+            <div class="pagination-bar">
+              <div id="paginationSummary" class="pagination-summary">Página 1 de 1</div>
+              <div id="paginationPages" class="pagination-pages" aria-label="Páginas del listado"></div>
+              <div class="pagination-actions">
+                <button id="prevPageBtn" type="button">Anterior</button>
+                <button id="nextPageBtn" type="button">Siguiente</button>
+              </div>
+            </div>
+          </aside>
+
+          <section class="panel detail-panel">
+            <div id="detailPanel" class="empty-state">
+              Selecciona un proceso del listado para abrir su detalle.
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/auth-client.js?v=20260427-14"></script>
+    <script>
+      const apiBase = "/api/v1/procesos";
+      const FILTERS_STORAGE_KEY = "controlFiscal.processFilters.v2";
+      const closedCodes = new Set(["ARCHIVADO", "CERRADO", "FINALIZADO", "TERMINADO"]);
+      const authState = { currentUser: null };
+      const moduleFieldConfig = {
+        HALLAZGO: [
+          { name: "numero_hallazgo", label: "Número de hallazgo", type: "text" },
+          { name: "devolucion_a_auditor", label: "Devolución a auditor", type: "boolean" },
+          { name: "archivo", label: "Archivo", type: "boolean" },
+          { name: "apertura_ip", label: "Apertura IP", type: "boolean" },
+          { name: "apertura_prf", label: "Apertura PRF", type: "boolean" },
+        ],
+        IP: [
+          { name: "fecha_apertura_ip", label: "Fecha de apertura IP", type: "date" },
+          { name: "fecha_limite_decision_ip", label: "Fecha límite de decisión", type: "date" },
+          { name: "fecha_practica_pruebas", label: "Fecha práctica de pruebas", type: "date" },
+          { name: "fecha_decision", label: "Fecha decisión", type: "date" },
+        ],
+        PRF_ORDINARIO: [
+          { name: "numero_indagacion_preliminar", label: "Número de indagación preliminar", type: "text" },
+          { name: "fecha_auto_apertura", label: "Fecha auto apertura", type: "date" },
+          { name: "fecha_notificacion", label: "Fecha notificación", type: "date" },
+          { name: "fecha_imputacion", label: "Fecha imputación", type: "date" },
+          { name: "fecha_pruebas", label: "Fecha pruebas", type: "date" },
+          { name: "fecha_descargos", label: "Fecha descargos", type: "date" },
+          { name: "fecha_alegatos", label: "Fecha alegatos", type: "date" },
+          { name: "fecha_recursos", label: "Fecha recursos", type: "date" },
+          { name: "fecha_decision", label: "Fecha decisión", type: "date" },
+          { name: "traslado_coactiva", label: "Traslado a coactiva", type: "boolean" },
+        ],
+        PRF_VERBAL: [
+          { name: "fecha_auto_apertura", label: "Fecha auto apertura", type: "date" },
+          { name: "fecha_notificacion", label: "Fecha notificación", type: "date" },
+          { name: "fecha_audiencia", label: "Fecha audiencia", type: "date" },
+          { name: "fecha_pruebas", label: "Fecha pruebas", type: "date" },
+          { name: "fecha_fallo", label: "Fecha fallo", type: "date" },
+          { name: "resultado", label: "Resultado", type: "text" },
+        ],
+        COBRO_COACTIVO: [
+          { name: "numero_proceso", label: "Número del proceso", type: "text" },
+          { name: "fecha_mandamiento_pago", label: "Fecha mandamiento de pago", type: "date" },
+          { name: "fecha_notificacion", label: "Fecha notificación", type: "date" },
+          { name: "fecha_excepciones", label: "Fecha excepciones", type: "date" },
+          { name: "fecha_resolucion", label: "Fecha resolución", type: "date" },
+          { name: "valor_total", label: "Valor total", type: "number", step: "0.01" },
+          { name: "valor_recaudado", label: "Valor recaudado", type: "number", step: "0.01" },
+          { name: "estado", label: "Estado del cobro", type: "text" },
+        ],
+        PASF: [
+          { name: "fecha_apertura", label: "Fecha apertura", type: "date" },
+          { name: "fecha_pruebas", label: "Fecha pruebas", type: "date" },
+          { name: "fecha_alegatos", label: "Fecha alegatos", type: "date" },
+          { name: "fecha_decision", label: "Fecha decisión", type: "date" },
+          { name: "tipo_sancion", label: "Tipo de sanción", type: "text" },
+          { name: "cuantia", label: "Cuantía", type: "number", step: "0.01" },
+        ],
+      };
+      let catalogs = { tipos_proceso: [], estados_proceso: [], responsables: [], entidades_afectadas: [] };
+      let selectedProcessId = null;
+      let selectedProcessDetail = null;
+      let editorMode = "create";
+      let selectedStageId = null;
+      let selectedEntityMatch = null;
+      let selectedRelationProcess = null;
+      let selectedRelationId = null;
+      let searchDebounceTimer = null;
+      let relationSearchDebounceTimer = null;
+      let relationSearchRequestId = 0;
+      const responsablePickerConfig = {
+        editor: {
+          hiddenId: "editorResponsable",
+          inputId: "editorResponsableBusqueda",
+          selectionId: "editorResponsableSeleccion",
+          resultsId: "editorResponsableResultados",
+          clearId: "editorResponsableClearBtn",
+          emptyLabel: "Sin responsable asignado",
+          emptyHint: "Puedes dejar el proceso sin responsable o buscar un funcionario existente.",
+        },
+        filter: {
+          hiddenId: "responsableSelect",
+          inputId: "responsableBusqueda",
+          selectionId: "responsableSeleccion",
+          resultsId: "responsableResultados",
+          clearId: "responsableClearBtn",
+          emptyLabel: "Todos los responsables",
+          emptyHint: "El listado mostrará todos los casos si no escoges un funcionario.",
+        },
+      };
+      const paginationState = {
+        page: 1,
+        pageSize: 20,
+        total: 0,
+        totalPages: 1,
+      };
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function formatDate(value) {
+        if (!value) return "Sin dato";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return escapeHtml(value);
+        return new Intl.DateTimeFormat("es-CO", { dateStyle: "medium" }).format(date);
+      }
+
+      function formatDateTime(value) {
+        if (!value) return "Sin dato";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return escapeHtml(value);
+        return new Intl.DateTimeFormat("es-CO", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }).format(date);
+      }
+
+      function toInputDate(value) {
+        if (!value) return "";
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) return "";
+        return parsed.toISOString().slice(0, 10);
+      }
+
+      function humanizeKey(key) {
+        return key
+          .replaceAll("_", " ")
+          .replace(/\b\w/g, (char) => char.toUpperCase());
+      }
+
+      function formatValue(value) {
+        if (value === null || value === undefined || value === "") return "Sin dato";
+        if (typeof value === "boolean") return value ? "Sí" : "No";
+        if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) return formatDate(value);
+        return escapeHtml(value);
+      }
+
+      async function fetchJson(url, options = {}) {
+        return window.controlFiscalAuth.fetchJson(url, options);
+      }
+
+      function showFeedback(message, type = "success") {
+        const node = document.getElementById("feedback");
+        node.hidden = false;
+        node.className = type === "error" ? "feedback error" : "feedback";
+        node.textContent = message;
+        window.controlFiscalAuth?.notify?.(message, type);
+      }
+
+      function getResponsablePicker(mode) {
+        return responsablePickerConfig[mode];
+      }
+
+      function getResponsableById(value) {
+        const id = Number(value);
+        if (!Number.isFinite(id) || id <= 0) return null;
+        return catalogs.responsables.find((item) => item.id === id) || null;
+      }
+
+      function buildResponsableMeta(item) {
+        return [item.code, item.description].filter(Boolean).join(" · ");
+      }
+
+      function hideResponsableMatches(mode) {
+        const { resultsId } = getResponsablePicker(mode);
+        const container = document.getElementById(resultsId);
+        container.hidden = true;
+        container.innerHTML = "";
+      }
+
+      function clearResponsableSelection(mode, { preserveQuery = false } = {}) {
+        const { hiddenId, inputId } = getResponsablePicker(mode);
+        document.getElementById(hiddenId).value = "";
+        if (!preserveQuery) {
+          document.getElementById(inputId).value = "";
+        }
+        hideResponsableMatches(mode);
+        renderResponsableSelectionState(mode);
+      }
+
+      function setResponsableSelection(mode, item, { preserveQuery = false } = {}) {
+        const { hiddenId, inputId } = getResponsablePicker(mode);
+        document.getElementById(hiddenId).value = item ? String(item.id) : "";
+        if (!preserveQuery) {
+          document.getElementById(inputId).value = item?.name || "";
+        }
+        hideResponsableMatches(mode);
+        renderResponsableSelectionState(mode);
+      }
+
+      function findExactResponsable(query) {
+        const normalized = (query || "").trim().toLowerCase();
+        if (!normalized) return null;
+        return (
+          catalogs.responsables.find((item) => {
+            const name = (item.name || "").trim().toLowerCase();
+            const email = (item.code || "").trim().toLowerCase();
+            const description = (item.description || "").trim().toLowerCase();
+            return name === normalized || email === normalized || description === normalized;
+          }) || null
+        );
+      }
+
+      function findMatchingResponsables(query) {
+        const normalized = (query || "").trim().toLowerCase();
+        if (!normalized) return [];
+        return catalogs.responsables
+          .filter((item) => {
+            const name = (item.name || "").toLowerCase();
+            const email = (item.code || "").toLowerCase();
+            const description = (item.description || "").toLowerCase();
+            return (
+              name.includes(normalized)
+              || email.includes(normalized)
+              || description.includes(normalized)
+            );
+          })
+          .slice(0, 8);
+      }
+
+      function renderResponsableSelectionState(mode) {
+        const { hiddenId, inputId, selectionId, clearId, emptyLabel, emptyHint } = getResponsablePicker(mode);
+        const selected = getResponsableById(document.getElementById(hiddenId).value);
+        const input = document.getElementById(inputId);
+        const query = input.value.trim();
+        const card = document.getElementById(selectionId);
+        const clearButton = document.getElementById(clearId);
+
+        if (selected) {
+          input.value = selected.name;
+          card.hidden = false;
+          card.innerHTML = `
+            <div>
+              <strong>${escapeHtml(selected.name)}</strong>
+              <div class="entity-selection-meta">${escapeHtml(buildResponsableMeta(selected) || "Sin detalle adicional")}</div>
+            </div>
+          `;
+          clearButton.hidden = false;
+          return;
+        }
+
+        if (query) {
+          card.hidden = false;
+          card.innerHTML = `
+            <div>
+              <strong>${escapeHtml(emptyLabel)}</strong>
+              <div class="entity-selection-meta">${escapeHtml(emptyHint)}</div>
+            </div>
+          `;
+          clearButton.hidden = mode !== "filter";
+          return;
+        }
+
+        card.hidden = true;
+        card.innerHTML = "";
+        clearButton.hidden = true;
+      }
+
+      function renderResponsableMatches(mode, query = "") {
+        const { resultsId } = getResponsablePicker(mode);
+        const container = document.getElementById(resultsId);
+        const exactMatch = findExactResponsable(query);
+        const matches = findMatchingResponsables(query);
+
+        if (!query.trim()) {
+          hideResponsableMatches(mode);
+          return;
+        }
+
+        if (exactMatch) {
+          hideResponsableMatches(mode);
+          return;
+        }
+
+        if (!matches.length) {
+          container.hidden = false;
+          container.innerHTML = `
+            <div class="entity-search-empty">
+              No hay funcionarios que coincidan con esa búsqueda. Ajusta el texto o deja el proceso sin responsable.
+            </div>
+          `;
+          return;
+        }
+
+        container.hidden = false;
+        container.innerHTML = matches
+          .map(
+            (item) => `
+              <button class="responsable-search-item" type="button" data-responsable-id="${item.id}">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span>${escapeHtml(buildResponsableMeta(item) || "Sin detalle adicional")}</span>
+              </button>
+            `
+          )
+          .join("");
+
+        container.querySelectorAll("[data-responsable-id]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const selected = getResponsableById(button.dataset.responsableId);
+            if (!selected) return;
+            setResponsableSelection(mode, selected);
+            if (mode === "filter") {
+              paginationState.page = 1;
+              saveFilterState();
+              try {
+                await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+              } catch (error) {
+                showFeedback(error.message, "error");
+              }
+            }
+          });
+        });
+      }
+
+      function syncResponsableSelectionState() {
+        renderResponsableSelectionState("editor");
+        renderResponsableSelectionState("filter");
+      }
+
+      function collectProcessFilters() {
+        return {
+          q: document.getElementById("searchInput").value.trim(),
+          tipo_proceso: document.getElementById("tipoSelect").value,
+          estado_proceso_id: document.getElementById("estadoSelect").value,
+          responsable_id: document.getElementById("responsableSelect").value,
+          entidad_id: document.getElementById("entidadSelect").value,
+          fecha_campo: document.getElementById("fechaCampoSelect").value,
+          fecha_desde: document.getElementById("fechaDesdeInput").value,
+          fecha_hasta: document.getElementById("fechaHastaInput").value,
+          scope: document.getElementById("scopeSelect").value,
+        };
+      }
+
+      function buildProcessQueryParams({ includePagination = true, includeResponsable = true } = {}) {
+        const filters = collectProcessFilters();
+        const params = new URLSearchParams();
+        if (includePagination) {
+          params.set("limit", String(paginationState.pageSize));
+          params.set("page", String(paginationState.page));
+        }
+        if (filters.q) params.set("q", filters.q);
+        if (filters.tipo_proceso) params.set("tipo_proceso", filters.tipo_proceso);
+        if (filters.estado_proceso_id) params.set("estado_proceso_id", filters.estado_proceso_id);
+        if (includeResponsable && filters.responsable_id) params.set("responsable_id", filters.responsable_id);
+        if (filters.entidad_id) params.set("entidad_id", filters.entidad_id);
+        if (filters.fecha_campo) params.set("fecha_campo", filters.fecha_campo);
+        if (filters.fecha_desde) params.set("fecha_desde", filters.fecha_desde);
+        if (filters.fecha_hasta) params.set("fecha_hasta", filters.fecha_hasta);
+        if (filters.scope) params.set("scope", filters.scope);
+        return params;
+      }
+
+      function saveFilterState() {
+        const filters = collectProcessFilters();
+        const payload = {
+          ...filters,
+          page_size: document.getElementById("pageSizeSelect").value,
+        };
+        window.localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      function restoreFilterState() {
+        const raw = window.localStorage.getItem(FILTERS_STORAGE_KEY);
+        if (!raw) return;
+        try {
+          const payload = JSON.parse(raw);
+          document.getElementById("searchInput").value = payload.q || "";
+          document.getElementById("tipoSelect").value = payload.tipo_proceso || "";
+          document.getElementById("estadoSelect").value = payload.estado_proceso_id || "";
+          document.getElementById("responsableSelect").value = payload.responsable_id || "";
+          document.getElementById("entidadSelect").value = payload.entidad_id || "";
+          document.getElementById("fechaCampoSelect").value = payload.fecha_campo || "";
+          document.getElementById("fechaDesdeInput").value = payload.fecha_desde || "";
+          document.getElementById("fechaHastaInput").value = payload.fecha_hasta || "";
+          document.getElementById("scopeSelect").value = payload.scope || "";
+          document.getElementById("pageSizeSelect").value = payload.page_size || "20";
+          paginationState.pageSize = Number(payload.page_size || 20);
+          syncResponsableSelectionState();
+        } catch (_error) {
+          window.localStorage.removeItem(FILTERS_STORAGE_KEY);
+        }
+      }
+
+      function resetFilters() {
+        document.getElementById("filtersForm").reset();
+        clearResponsableSelection("filter");
+        document.getElementById("pageSizeSelect").value = "20";
+        paginationState.page = 1;
+        paginationState.pageSize = 20;
+        window.localStorage.removeItem(FILTERS_STORAGE_KEY);
+      }
+
+      function scheduleAutoRefresh() {
+        if (searchDebounceTimer) {
+          window.clearTimeout(searchDebounceTimer);
+        }
+        searchDebounceTimer = window.setTimeout(async () => {
+          paginationState.page = 1;
+          saveFilterState();
+          try {
+            await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+          } catch (error) {
+            showFeedback(error.message, "error");
+          }
+        }, 320);
+      }
+
+      function fillCatalogSelects() {
+        const currentTipo = document.getElementById("tipoSelect").value;
+        const currentEstado = document.getElementById("estadoSelect").value;
+        const currentResponsable = document.getElementById("responsableSelect").value;
+        const currentEntidad = document.getElementById("entidadSelect").value;
+        const tipoSelect = document.getElementById("tipoSelect");
+        const estadoSelect = document.getElementById("estadoSelect");
+        const responsableSelect = document.getElementById("responsableSelect");
+        const entidadSelect = document.getElementById("entidadSelect");
+        const editorTipo = document.getElementById("editorTipoProceso");
+        const editorEstado = document.getElementById("editorEstado");
+        const editorResponsable = document.getElementById("editorResponsable");
+
+        tipoSelect.innerHTML = '<option value="">Todos</option>' + catalogs.tipos_proceso
+          .map((item) => `<option value="${escapeHtml(item.code)}">${escapeHtml(item.name)}</option>`)
+          .join("");
+
+        estadoSelect.innerHTML = '<option value="">Todos</option>' + catalogs.estados_proceso
+          .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
+          .join("");
+
+        editorTipo.innerHTML = catalogs.tipos_proceso
+          .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
+          .join("");
+
+        editorEstado.innerHTML = '<option value="">Estado por defecto</option>' + catalogs.estados_proceso
+          .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
+          .join("");
+
+        const entityOptions = catalogs.entidades_afectadas
+          .map((item) => {
+            const suffix = item.code ? ` · ${escapeHtml(item.code)}` : "";
+            return `<option value="${item.id}">${escapeHtml(item.name)}${suffix}</option>`;
+          })
+          .join("");
+
+        entidadSelect.innerHTML = '<option value="">Todas</option>' + entityOptions;
+
+        tipoSelect.value = currentTipo;
+        estadoSelect.value = currentEstado;
+        entidadSelect.value = currentEntidad;
+        if (currentResponsable && !getResponsableById(currentResponsable)) {
+          responsableSelect.value = "";
+        } else {
+          responsableSelect.value = currentResponsable;
+        }
+        if (editorResponsable.value && !getResponsableById(editorResponsable.value)) {
+          editorResponsable.value = "";
+        }
+        syncResponsableSelectionState();
+      }
+
+      function hideEntityMatches() {
+        const container = document.getElementById("editorEntidadResultados");
+        container.hidden = true;
+        container.innerHTML = "";
+      }
+
+      function hideRelationMatches() {
+        const container = document.getElementById("relationResults");
+        if (!container) return;
+        container.hidden = true;
+        container.innerHTML = "";
+      }
+
+      function findExactEntity(query) {
+        const normalized = (query || "").trim().toLowerCase();
+        if (!normalized) return null;
+        return (
+          catalogs.entidades_afectadas.find((item) => {
+            const name = (item.name || "").trim().toLowerCase();
+            const nit = (item.code || "").trim().toLowerCase();
+            return name === normalized || nit === normalized;
+          }) || null
+        );
+      }
+
+      function findMatchingEntities(query) {
+        const normalized = (query || "").trim().toLowerCase();
+        if (!normalized) return [];
+        return catalogs.entidades_afectadas
+          .filter((item) => {
+            const name = (item.name || "").toLowerCase();
+            const nit = (item.code || "").toLowerCase();
+            return name.includes(normalized) || nit.includes(normalized);
+          })
+          .slice(0, 8);
+      }
+
+      function renderEntitySelectionState() {
+        const input = document.getElementById("editorEntidadBusqueda");
+        const card = document.getElementById("editorEntidadSeleccion");
+        const createButton = document.getElementById("useTypedEntityBtn");
+        const createGrid = document.getElementById("editorEntidadNuevaGrid");
+        const query = input.value.trim();
+        const newName = document.getElementById("editorEntidadNuevaNombre").value.trim();
+        const newNit = document.getElementById("editorEntidadNuevaNit").value.trim();
+
+        if (selectedEntityMatch) {
+          card.hidden = false;
+          card.innerHTML = `
+            <div>
+              <strong>Entidad seleccionada</strong>
+              <div>${escapeHtml(selectedEntityMatch.name)}</div>
+              <div class="entity-selection-meta">NIT: ${escapeHtml(selectedEntityMatch.code || "Sin NIT")}</div>
+            </div>
+          `;
+          createButton.hidden = true;
+          createGrid.hidden = true;
+          return;
+        }
+
+        createGrid.hidden = false;
+
+        if (newName || newNit) {
+          card.hidden = false;
+          card.innerHTML = `
+            <div>
+              <strong>Crear entidad nueva</strong>
+              <div>${escapeHtml(newName || "Sin nombre aún")}</div>
+              <div class="entity-selection-meta">NIT: ${escapeHtml(newNit || "Sin NIT")}</div>
+            </div>
+          `;
+          createButton.hidden = !query;
+          createButton.textContent = "Copiar búsqueda a nueva entidad";
+          return;
+        }
+
+        if (query) {
+          card.hidden = false;
+          card.innerHTML = `
+            <div>
+              <strong>No se encontró una entidad igual</strong>
+              <div class="entity-selection-meta">Puedes completar abajo el nombre y el NIT para crearla al guardar.</div>
+            </div>
+          `;
+          createButton.hidden = false;
+          createButton.textContent = "Copiar búsqueda a nueva entidad";
+          return;
+        }
+
+        card.hidden = true;
+        card.innerHTML = "";
+        createButton.hidden = true;
+        createGrid.hidden = false;
+      }
+
+      function renderEntityMatches(query = "") {
+        const container = document.getElementById("editorEntidadResultados");
+        const exactMatch = findExactEntity(query);
+        const matches = findMatchingEntities(query);
+        if (!query.trim()) {
+          hideEntityMatches();
+          return;
+        }
+        if (exactMatch) {
+          hideEntityMatches();
+          return;
+        }
+        if (!matches.length) {
+          container.hidden = false;
+          container.innerHTML =
+            '<div class="entity-search-empty">No hay coincidencias. Si continúas con este texto, la entidad se creará al guardar.</div>';
+          return;
+        }
+        container.hidden = false;
+        container.innerHTML = matches
+          .map(
+            (item) => `
+              <button class="entity-search-item" type="button" data-entity-name="${escapeHtml(item.name)}">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span>${escapeHtml(item.code || "Sin NIT")}</span>
+              </button>
+            `
+          )
+          .join("");
+        container.querySelectorAll("[data-entity-name]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const selectedName = button.dataset.entityName || "";
+            const selected = catalogs.entidades_afectadas.find((item) => item.name === selectedName) || null;
+            selectedEntityMatch = selected;
+            document.getElementById("editorEntidadBusqueda").value = selected?.name || selectedName;
+            hideEntityMatches();
+            renderEntitySelectionState();
+          });
+        });
+      }
+
+      function renderRelationSelectionState() {
+        const selectionCard = document.getElementById("relationSelection");
+        const clearButton = document.getElementById("relationClearBtn");
+        const input = document.getElementById("relationSearchInput");
+        if (!selectionCard || !clearButton || !input) return;
+
+        if (selectedRelationProcess) {
+          selectionCard.hidden = false;
+          selectionCard.innerHTML = `
+            <div>
+              <strong>${escapeHtml(selectedRelationProcess.numero_expediente)}</strong>
+              <div>${escapeHtml(selectedRelationProcess.entidad_afectada || "Entidad no asignada")}</div>
+              <div class="entity-selection-meta">
+                ${escapeHtml(selectedRelationProcess.tipo_proceso_nombre)} · ${escapeHtml(selectedRelationProcess.estado_proceso_nombre || "Sin estado")}
+              </div>
+            </div>
+          `;
+          clearButton.hidden = false;
+          input.value = selectedRelationProcess.numero_expediente || "";
+          return;
+        }
+
+        selectionCard.hidden = true;
+        selectionCard.innerHTML = "";
+        clearButton.hidden = true;
+      }
+
+      function resetRelationForm() {
+        selectedRelationId = null;
+        selectedRelationProcess = null;
+        const form = document.getElementById("relationForm");
+        if (!form) return;
+        form.reset();
+        document.getElementById("relationId").value = "";
+        document.getElementById("relationProcessId").value = "";
+        hideRelationMatches();
+        renderRelationSelectionState();
+      }
+
+      function openRelationEditor(relationId) {
+        const relation = selectedProcessDetail?.manual_relations?.find((item) => item.id === relationId);
+        if (!relation) return;
+        selectedRelationId = relation.id;
+        selectedRelationProcess = relation.proceso_relacionado;
+        document.getElementById("relationId").value = String(relation.id);
+        document.getElementById("relationProcessId").value = String(relation.proceso_relacionado.id);
+        document.getElementById("relationType").value = relation.tipo_relacion;
+        document.getElementById("relationObservation").value = relation.observaciones || "";
+        renderRelationSelectionState();
+        document.getElementById("relationForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      async function fetchRelationCandidates(query) {
+        const normalized = (query || "").trim();
+        if (!normalized) return [];
+        const params = new URLSearchParams({
+          q: normalized,
+          page: "1",
+          limit: "8",
+        });
+        const payload = await fetchJson(`${apiBase}?${params.toString()}`);
+        return (payload.items || []).filter((item) => item.id !== selectedProcessId && !item.eliminado);
+      }
+
+      async function renderRelationMatches(query = "") {
+        const container = document.getElementById("relationResults");
+        if (!container) return;
+        const normalized = (query || "").trim();
+        if (!normalized || selectedRelationProcess) {
+          hideRelationMatches();
+          return;
+        }
+
+        const requestId = ++relationSearchRequestId;
+        container.hidden = false;
+        container.innerHTML = '<div class="entity-search-empty">Buscando procesos...</div>';
+        try {
+          const matches = await fetchRelationCandidates(normalized);
+          if (requestId !== relationSearchRequestId) return;
+
+          if (!matches.length) {
+            container.innerHTML =
+              '<div class="entity-search-empty">No se encontraron expedientes que coincidan con la búsqueda.</div>';
+            return;
+          }
+
+          container.innerHTML = matches
+            .map(
+              (item) => `
+                <button class="entity-search-item" type="button" data-related-process-id="${item.id}">
+                  <strong>${escapeHtml(item.numero_expediente)}</strong>
+                  <span>${escapeHtml(item.tipo_proceso_nombre)} · ${escapeHtml(item.entidad_afectada || "Entidad no asignada")}</span>
+                </button>
+              `
+            )
+            .join("");
+          container.querySelectorAll("[data-related-process-id]").forEach((button) => {
+            button.addEventListener("click", () => {
+              const processId = Number(button.dataset.relatedProcessId);
+              const selected = matches.find((item) => item.id === processId) || null;
+              if (!selected) return;
+              selectedRelationProcess = selected;
+              selectedRelationId = Number(document.getElementById("relationId").value || 0) || null;
+              document.getElementById("relationProcessId").value = String(selected.id);
+              hideRelationMatches();
+              renderRelationSelectionState();
+            });
+          });
+        } catch (error) {
+          if (requestId !== relationSearchRequestId) return;
+          container.innerHTML = `<div class="entity-search-empty">${escapeHtml(error.message || "No fue posible buscar procesos relacionados.")}</div>`;
+        }
+      }
+
+      function scheduleRelationSearch() {
+        if (relationSearchDebounceTimer) {
+          window.clearTimeout(relationSearchDebounceTimer);
+        }
+        relationSearchDebounceTimer = window.setTimeout(() => {
+          renderRelationMatches(document.getElementById("relationSearchInput").value);
+        }, 260);
+      }
+
+      function applyRoleMode() {
+        const canCreateProcesses = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.create");
+        const canEditProcesses = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.edit");
+        document.getElementById("createProcessBtn").hidden = !canCreateProcesses;
+        document.getElementById("editProcessBtn").hidden = !canEditProcesses;
+        document.getElementById("editProcessBtn").disabled = !selectedProcessDetail;
+        document.getElementById("editorActorName").textContent = authState.currentUser?.nombre || "Sin sesión";
+        document.getElementById("editorActorRole").textContent = authState.currentUser?.rol_nombre || "Usuario";
+      }
+
+      function statusClass(code) {
+        if ((code || "").toUpperCase() === "ELIMINADO") return "status-tag deleted";
+        return closedCodes.has((code || "").toUpperCase()) ? "status-tag closed" : "status-tag";
+      }
+
+      function getSelectedTipoCode() {
+        const typeId = Number(document.getElementById("editorTipoProceso").value);
+        return catalogs.tipos_proceso.find((item) => item.id === typeId)?.code || "";
+      }
+
+      function renderModuleEditor(moduleCode, values = {}) {
+        const container = document.getElementById("moduleEditorGrid");
+        const fields = moduleFieldConfig[moduleCode] || [];
+
+        if (!fields.length) {
+          container.innerHTML = '<div class="empty-state full-width">Este tipo de proceso no tiene campos específicos configurados todavía.</div>';
+          return;
+        }
+
+        container.innerHTML = fields
+          .map((field) => {
+            const fieldId = `module_${field.name}`;
+            const value = values?.[field.name];
+            if (field.type === "boolean") {
+              return `
+                <div class="field">
+                  <label for="${fieldId}">${escapeHtml(field.label)}</label>
+                  <select id="${fieldId}" data-module-field="${field.name}" data-module-type="boolean">
+                    <option value="false" ${value ? "" : "selected"}>No</option>
+                    <option value="true" ${value ? "selected" : ""}>Sí</option>
+                  </select>
+                </div>
+              `;
+            }
+
+            const inputType = field.type === "number" ? "number" : field.type === "date" ? "date" : "text";
+            const formattedValue =
+              field.type === "date" ? toInputDate(value) : value === null || value === undefined ? "" : value;
+            const stepAttr = field.step ? ` step="${field.step}"` : "";
+            return `
+              <div class="field">
+                <label for="${fieldId}">${escapeHtml(field.label)}</label>
+                <input
+                  id="${fieldId}"
+                  type="${inputType}"
+                  value="${escapeHtml(formattedValue)}"
+                  data-module-field="${field.name}"
+                  data-module-type="${field.type}"
+                  ${stepAttr}
+                />
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function openEditor(mode) {
+        const panel = document.getElementById("editorPanel");
+        const title = document.getElementById("editorTitle");
+        const subtitle = document.getElementById("editorSubtitle");
+        const saveButton = document.getElementById("saveEditorBtn");
+        const typeSelect = document.getElementById("editorTipoProceso");
+        const form = document.getElementById("editorForm");
+
+        editorMode = mode;
+        panel.hidden = false;
+        form.reset();
+        typeSelect.disabled = mode === "edit";
+
+        if (mode === "create") {
+          title.textContent = "Nuevo proceso";
+          subtitle.textContent =
+            "Registra el expediente base y el sistema crea el registro del módulo correspondiente.";
+          saveButton.textContent = "Guardar proceso";
+          if (catalogs.tipos_proceso.length) {
+            typeSelect.value = String(catalogs.tipos_proceso[0].id);
+          }
+          document.getElementById("editorEstado").value = "";
+          document.getElementById("editorEntidadBusqueda").value = "";
+          document.getElementById("editorEntidadNuevaNombre").value = "";
+          document.getElementById("editorEntidadNuevaNit").value = "";
+          selectedEntityMatch = null;
+          clearResponsableSelection("editor");
+          hideEntityMatches();
+          renderEntitySelectionState();
+          renderModuleEditor(getSelectedTipoCode(), {});
+        } else if (selectedProcessDetail) {
+          title.textContent = `Editar ${selectedProcessDetail.process.numero_expediente}`;
+          subtitle.textContent =
+            "Actualiza los datos principales del caso. El tipo de proceso se mantiene fijo.";
+          saveButton.textContent = "Guardar cambios";
+          populateEditor(selectedProcessDetail);
+        }
+
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function closeEditor() {
+        document.getElementById("editorPanel").hidden = true;
+      }
+
+      function populateEditor(detail) {
+        document.getElementById("editorTipoProceso").value = String(
+          catalogs.tipos_proceso.find((item) => item.code === detail.process.tipo_proceso_codigo)?.id || ""
+        );
+        document.getElementById("editorEstado").value = detail.process.estado_proceso_id || "";
+        document.getElementById("editorExpediente").value = detail.process.numero_expediente || "";
+        document.getElementById("editorRelacionado").value = detail.process.numero_expediente_relacionado || "";
+        const currentEntity = detail.process.entidad_afectada || "";
+        selectedEntityMatch = catalogs.entidades_afectadas.find((item) => item.name === currentEntity) || null;
+        document.getElementById("editorEntidadBusqueda").value = selectedEntityMatch ? currentEntity : "";
+        document.getElementById("editorEntidadNuevaNombre").value = selectedEntityMatch ? "" : currentEntity;
+        document.getElementById("editorEntidadNuevaNit").value = "";
+        hideEntityMatches();
+        renderEntitySelectionState();
+        document.getElementById("editorFechaHecho").value = toInputDate(detail.process.fecha_hecho);
+        document.getElementById("editorFechaInicio").value = toInputDate(detail.process.fecha_inicio);
+        document.getElementById("editorFechaCaducidad").value = toInputDate(detail.process.fecha_caducidad);
+        document.getElementById("editorFechaPrescripcion").value = toInputDate(detail.process.fecha_prescripcion);
+        document.getElementById("editorResponsable").value = detail.process.responsable_id || "";
+        renderResponsableSelectionState("editor");
+        document.getElementById("editorObservaciones").value = detail.process.observaciones || "";
+        renderModuleEditor(detail.process.tipo_proceso_codigo, detail.module_detail || {});
+      }
+
+      function buildEditorPayload() {
+        const form = document.getElementById("editorForm");
+        const newEntityName = form.entidad_afectada_nueva_nombre.value.trim() || null;
+        const newEntityNit = form.entidad_afectada_nueva_nit.value.trim() || null;
+        const moduleDetail = {};
+        document.querySelectorAll("#moduleEditorGrid [data-module-field]").forEach((node) => {
+          const fieldName = node.dataset.moduleField;
+          const fieldType = node.dataset.moduleType;
+          if (fieldType === "boolean") {
+            moduleDetail[fieldName] = node.value === "true";
+          } else if (fieldType === "number") {
+            if (node.value === "" && editorMode === "create") return;
+            moduleDetail[fieldName] = node.value === "" ? null : Number(node.value);
+          } else {
+            if (node.value.trim() === "" && editorMode === "create") return;
+            moduleDetail[fieldName] = node.value.trim() || null;
+          }
+        });
+
+        return {
+          tipo_proceso_id: Number(form.tipo_proceso_id.value),
+          estado_proceso_id: form.estado_proceso_id.value ? Number(form.estado_proceso_id.value) : null,
+          usuario_id: authState.currentUser?.id ?? null,
+          numero_expediente: form.numero_expediente.value.trim(),
+          numero_expediente_relacionado: form.numero_expediente_relacionado.value.trim() || null,
+          entidad_afectada: selectedEntityMatch?.name || newEntityName,
+          entidad_afectada_nit: selectedEntityMatch?.code || newEntityNit,
+          fecha_hecho: form.fecha_hecho.value || null,
+          fecha_inicio: form.fecha_inicio.value || null,
+          fecha_caducidad: form.fecha_caducidad.value || null,
+          fecha_prescripcion: form.fecha_prescripcion.value || null,
+          responsable_id: document.getElementById("editorResponsable").value
+            ? Number(document.getElementById("editorResponsable").value)
+            : null,
+          observaciones: form.observaciones.value.trim() || null,
+          module_detail: moduleDetail,
+        };
+      }
+
+      function renderProcessList(payload) {
+        const count = document.getElementById("processCount");
+        const list = document.getElementById("processList");
+        const listSummary = document.getElementById("listSummary");
+        const paginationSummary = document.getElementById("paginationSummary");
+        const paginationPages = document.getElementById("paginationPages");
+        const prevButton = document.getElementById("prevPageBtn");
+        const nextButton = document.getElementById("nextPageBtn");
+        count.textContent = payload.total;
+        paginationState.total = payload.total;
+        paginationState.page = payload.page || 1;
+        paginationState.pageSize = payload.page_size || paginationState.pageSize;
+        paginationState.totalPages = payload.total_pages || 1;
+
+        const start = payload.total ? (paginationState.page - 1) * paginationState.pageSize + 1 : 0;
+        const end = payload.total ? start + payload.items.length - 1 : 0;
+        listSummary.textContent = payload.total
+          ? `Mostrando ${start}-${end} de ${payload.total} procesos`
+          : "No hay procesos para este filtro";
+        paginationSummary.textContent = `Página ${paginationState.page} de ${paginationState.totalPages}`;
+        prevButton.disabled = paginationState.page <= 1;
+        nextButton.disabled = paginationState.page >= paginationState.totalPages;
+        paginationPages.innerHTML = buildPaginationPages();
+
+        if (!payload.items.length) {
+          selectedProcessId = null;
+          selectedProcessDetail = null;
+          document.getElementById("editProcessBtn").disabled = true;
+          paginationPages.innerHTML = "";
+          list.innerHTML = '<div class="empty-state">No hay procesos que coincidan con el filtro actual.</div>';
+          document.getElementById("detailPanel").innerHTML =
+            '<div class="empty-state">No hay un proceso seleccionado en este momento.</div>';
+          return;
+        }
+
+        list.innerHTML = payload.items
+          .map(
+            (item) => `
+              <button class="process-item ${selectedProcessId === item.id ? "active" : ""} ${item.eliminado ? "deleted" : ""}" data-id="${item.id}">
+                <div class="process-item-grid">
+                  <div class="process-item-main">
+                    <div class="process-item-headline">
+                      <span class="process-item-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M3.5 7.5h5l1.5 2H20.5v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path>
+                          <path d="M3.5 7.5v-1a2 2 0 0 1 2-2h3"></path>
+                        </svg>
+                      </span>
+                      <div>
+                        <strong>${escapeHtml(item.numero_expediente)}</strong>
+                        <div class="process-meta">
+                          <span class="process-tag">${escapeHtml(item.tipo_proceso_nombre)}</span>
+                          <span class="${statusClass(item.eliminado ? "ELIMINADO" : item.estado_proceso_codigo)}">${escapeHtml(item.eliminado ? "En papelera" : item.estado_proceso_nombre || "Sin estado")}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="process-mini-group">
+                      <span class="process-mini-label">Entidad afectada</span>
+                      <div class="process-mini-value">${escapeHtml(item.entidad_afectada || "Entidad no asignada")}</div>
+                    </div>
+                  </div>
+                  <div class="process-item-side">
+                    <div class="process-mini-group">
+                      <span class="process-mini-label">Relación</span>
+                      <div class="process-mini-value">${escapeHtml(item.numero_expediente_relacionado || "Sin relación")}</div>
+                    </div>
+                    <div class="process-mini-group">
+                      <span class="process-mini-label">Caduca</span>
+                      <div class="process-mini-value">${formatDate(item.fecha_caducidad)}</div>
+                    </div>
+                  </div>
+                  <div class="process-item-side">
+                    <div class="process-item-side-top">
+                      <div class="process-mini-group">
+                        <span class="process-mini-label">Responsable</span>
+                        <div class="process-mini-value">${escapeHtml(item.responsable_nombre || "Sin responsable")}</div>
+                      </div>
+                      <span class="process-item-arrow" aria-hidden="true">›</span>
+                    </div>
+                    <div class="process-mini-group">
+                      <span class="process-mini-label">Última actualización</span>
+                      <div class="process-mini-value">${formatDateTime(item.updated_at)}</div>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            `
+          )
+          .join("");
+
+        list.querySelectorAll(".process-item").forEach((button) => {
+          button.addEventListener("click", () => {
+            const processId = Number(button.dataset.id);
+            loadProcessDetail(processId);
+          });
+        });
+
+        paginationPages.querySelectorAll("[data-page]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const nextPage = Number(button.dataset.page);
+            if (!Number.isFinite(nextPage) || nextPage === paginationState.page) return;
+            paginationState.page = nextPage;
+            try {
+              await loadProcesses();
+            } catch (error) {
+              showFeedback(error.message, "error");
+            }
+          });
+        });
+
+        const preferred = selectedProcessId && payload.items.some((item) => item.id === selectedProcessId)
+          ? selectedProcessId
+          : payload.items[0].id;
+        if (preferred !== selectedProcessId) {
+          loadProcessDetail(preferred);
+        }
+      }
+
+      function buildPaginationPages() {
+        const total = paginationState.totalPages;
+        const current = paginationState.page;
+        if (!total || total <= 1) return "";
+
+        const pages = new Set([1, total, current - 1, current, current + 1]);
+        const normalized = [...pages].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
+        const chunks = [];
+
+        normalized.forEach((page, index) => {
+          if (index > 0 && page - normalized[index - 1] > 1) {
+            chunks.push('<span class="pagination-ellipsis">…</span>');
+          }
+          chunks.push(`
+            <button type="button" class="pagination-page ${page === current ? "active" : ""}" data-page="${page}">
+              ${page}
+            </button>
+          `);
+        });
+
+        return chunks.join("");
+      }
+
+      function iconConfigForKey(key) {
+        const normalized = String(key || "").toLowerCase();
+        if (normalized.includes("fecha")) {
+          return {
+            tone: "blue",
+            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>',
+          };
+        }
+        if (normalized.includes("estado")) {
+          return {
+            tone: "purple",
+            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16l-6 7 6 7H4z"></path></svg>',
+          };
+        }
+        if (normalized.includes("numero")) {
+          return {
+            tone: "green",
+            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M9 5l-2 14M17 5l-2 14"></path></svg>',
+          };
+        }
+        if (normalized.includes("responsable") || normalized.includes("entidad")) {
+          return {
+            tone: "gold",
+            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>',
+          };
+        }
+        return {
+          tone: "blue",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>',
+        };
+      }
+
+      function renderKeyValueGrid(entries, options = {}) {
+        if (!entries.length) {
+          return '<div class="empty-state">No hay datos disponibles en esta sección.</div>';
+        }
+        const columns = options.columns === 1 ? "style=\"grid-template-columns: 1fr;\"" : "";
+        return `
+          <div class="kv-grid" ${columns}>
+            ${entries
+              .map(([key, value]) => {
+                const icon = iconConfigForKey(key);
+                return `
+                  <div class="kv">
+                    <div class="kv-icon ${icon.tone}">${icon.svg}</div>
+                    <div class="kv-body">
+                      <div class="k">${escapeHtml(humanizeKey(key))}</div>
+                      <div class="v">${formatValue(value)}</div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderTimeline(items, kind) {
+        if (!items.length) {
+          return '<div class="empty-state">No hay registros todavía.</div>';
+        }
+        return `
+          <div class="timeline">
+            ${items
+              .map((item) => {
+                if (kind === "observaciones") {
+                  return `
+                    <article class="timeline-item">
+                      <strong>${escapeHtml(item.tipo || "Observación")}</strong>
+                      <p>${escapeHtml(item.comentario)}</p>
+                      <div class="mini-meta">${escapeHtml(item.modulo || "General")} · ${formatDateTime(item.fecha)}</div>
+                    </article>
+                  `;
+                }
+
+                return `
+                  <article class="timeline-item">
+                    <strong>${escapeHtml(item.campo || "Cambio registrado")}</strong>
+                    <p>${escapeHtml(item.valor_anterior || "Sin valor anterior")} → ${escapeHtml(item.valor_nuevo || "Sin valor nuevo")}</p>
+                    <div class="mini-meta">${escapeHtml(item.tabla_afectada || "Tabla")} · ${formatDateTime(item.fecha)}</div>
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderEtapas(items) {
+        if (!items.length) {
+          return '<div class="empty-state">Este proceso no tiene etapas registradas.</div>';
+        }
+        const canManageStages = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.stages.manage");
+        return `
+          <div class="timeline">
+            ${items
+              .map(
+                (item) => `
+                  <article class="timeline-item">
+                    <div class="timeline-top">
+                      <div>
+                        <strong>${escapeHtml(item.nombre_etapa || "Etapa sin nombre")}</strong>
+                        <p>Estado: ${escapeHtml(item.estado || "Sin estado")}</p>
+                      </div>
+                      ${
+                        canManageStages
+                          ? `
+                            <div class="mini-actions">
+                              <button class="mini-action secondary" type="button" data-stage-edit="${item.id}">Editar</button>
+                              ${
+                                item.fecha_cierre
+                                  ? ""
+                                  : `<button class="mini-action" type="button" data-stage-close="${item.id}">Cerrar</button>`
+                              }
+                            </div>
+                          `
+                          : ""
+                      }
+                    </div>
+                    <div class="mini-meta">
+                      Inicio: ${formatDate(item.fecha_inicio)} · Límite: ${formatDate(item.fecha_limite)} · Cierre: ${formatDate(item.fecha_cierre)}
+                    </div>
+                    ${
+                      item.observaciones
+                        ? `<p>${escapeHtml(item.observaciones)}</p>`
+                        : ""
+                    }
+                  </article>
+                `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderRelatedProcesses(items) {
+        if (!items.length) {
+          return '<div class="empty-state">Todavía no hay procesos relacionados visibles.</div>';
+        }
+        return `
+          <div class="linked-list">
+            ${items
+              .map(
+                (item) => `
+                  <div class="linked-item">
+                    <div>
+                      <strong>${escapeHtml(item.numero_expediente)}</strong>
+                      <div class="mini-meta">${escapeHtml(item.tipo_proceso_nombre)} · ${escapeHtml(item.estado_proceso_nombre || "Sin estado")}</div>
+                    </div>
+                    <button type="button" class="related-link" data-id="${item.id}">Abrir</button>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderManualRelations(items, canManageRelations) {
+        if (!items.length) {
+          return '<div class="empty-state">Todavía no hay relaciones manuales creadas para este expediente.</div>';
+        }
+        return `
+          <div class="timeline">
+            ${items
+              .map(
+                (item) => `
+                  <article class="timeline-item">
+                    <div class="timeline-top">
+                      <div>
+                        <strong>${escapeHtml(item.tipo_relacion_nombre)}</strong>
+                        <p>${escapeHtml(item.proceso_relacionado.numero_expediente)} · ${escapeHtml(item.proceso_relacionado.tipo_proceso_nombre)}</p>
+                      </div>
+                      ${
+                        canManageRelations
+                          ? `
+                            <div class="mini-actions">
+                              <button class="mini-action secondary" type="button" data-relation-edit="${item.id}">Editar</button>
+                              <button class="mini-action" type="button" data-relation-delete="${item.id}">Eliminar</button>
+                            </div>
+                          `
+                          : ""
+                      }
+                    </div>
+                    <div class="mini-meta">
+                      ${escapeHtml(item.direccion === "ENTRANTE" ? "Registrada desde el otro proceso" : "Registrada desde este proceso")}
+                      · ${formatDateTime(item.updated_at || item.created_at)}
+                    </div>
+                    ${
+                      item.observaciones
+                        ? `<p>${escapeHtml(item.observaciones)}</p>`
+                        : ""
+                    }
+                    <div class="mini-actions" style="margin-top: 10px;">
+                      <button type="button" class="related-link" data-id="${item.proceso_relacionado.id}">Abrir expediente vinculado</button>
+                    </div>
+                  </article>
+                `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderDetail(detail) {
+        const actorName = escapeHtml(authState.currentUser?.nombre || "sesión actual");
+        const canEditProcesses = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.edit");
+        const canManageStatus = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.status.manage");
+        const canManageTransitions = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.transitions.manage");
+        const canManageObservations = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.observations.manage");
+        const canManageStages = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.stages.manage");
+        const canManageRelations = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.edit");
+        const canDeleteProcess = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.delete");
+        const canRestoreProcess = window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.restore");
+        selectedProcessId = detail.process.id;
+        selectedProcessDetail = detail;
+        document.getElementById("editProcessBtn").disabled = false;
+        selectedStageId = null;
+        selectedRelationId = null;
+        selectedRelationProcess = null;
+        document.querySelectorAll(".process-item").forEach((button) => {
+          button.classList.toggle("active", Number(button.dataset.id) === selectedProcessId);
+        });
+
+        const statuses = detail.available_statuses
+          .map(
+            (item) => `
+              <option value="${item.id}" ${item.id === detail.process.estado_proceso_id ? "selected" : ""}>
+                ${escapeHtml(item.name)}
+              </option>
+            `
+          )
+          .join("");
+
+        const moduleEntries = Object.entries(detail.module_detail || {});
+        const isDeleted = Boolean(detail.process.eliminado);
+        const processEntries = [
+          ["tipo_proceso", detail.process.tipo_proceso_nombre],
+          ["estado_proceso", isDeleted ? "En papelera" : detail.process.estado_proceso_nombre],
+          ["numero_expediente", detail.process.numero_expediente],
+          ["numero_expediente_relacionado", detail.process.numero_expediente_relacionado],
+          ["entidad_afectada", detail.process.entidad_afectada],
+          ["fecha_hecho", detail.process.fecha_hecho],
+          ["fecha_inicio", detail.process.fecha_inicio],
+          ["fecha_caducidad", detail.process.fecha_caducidad],
+          ["fecha_prescripcion", detail.process.fecha_prescripcion],
+          ["responsable", detail.process.responsable_nombre],
+        ];
+
+        document.getElementById("detailPanel").innerHTML = `
+          <div class="detail-header">
+            <div class="detail-summary">
+              <div class="detail-summary-main">
+                <div class="detail-summary-badge">
+                  <span class="detail-icon-bubble" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3.5 7.5h5l1.5 2H20.5v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path>
+                      <path d="M3.5 7.5v-1a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                  </span>
+                  <span class="detail-eyebrow">Expediente seleccionado</span>
+                </div>
+                <div class="detail-identity">
+                  <h2 class="detail-title">${escapeHtml(detail.process.numero_expediente)}</h2>
+                  <p class="detail-subtitle">${escapeHtml(detail.process.entidad_afectada || "Entidad no asignada")} · ${escapeHtml(detail.process.tipo_proceso_nombre)}</p>
+                </div>
+              </div>
+              <div class="detail-summary-side">
+                <div class="process-meta">
+                  <span class="process-tag">${escapeHtml(detail.process.tipo_proceso_codigo)}</span>
+                  <span class="${statusClass(isDeleted ? "ELIMINADO" : detail.process.estado_proceso_codigo)}">${escapeHtml(isDeleted ? "En papelera" : detail.process.estado_proceso_nombre || "Sin estado")}</span>
+                </div>
+                <div class="detail-divider" aria-hidden="true"></div>
+                <div class="detail-actions">
+                  ${!isDeleted && canEditProcesses ? '<button class="action-button secondary" id="detailEditBtn" type="button">Editar datos</button>' : ""}
+                  ${
+                    isDeleted
+                      ? (canRestoreProcess ? '<button class="action-button secondary" id="detailRestoreBtn" type="button">Restaurar proceso</button>' : "")
+                      : (canDeleteProcess ? '<button class="action-button" id="detailDeleteBtn" type="button">Enviar a papelera</button>' : "")
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <article class="info-card">
+              <h3>Datos base del proceso</h3>
+              <p class="card-subtitle">Resumen general del expediente, fechas clave y responsable asignado.</p>
+              ${renderKeyValueGrid(processEntries, { columns: 2 })}
+            </article>
+
+            <article class="info-card">
+              <h3>Datos del módulo</h3>
+              <p class="card-subtitle">Campos específicos del módulo actual para revisar el estado real del caso.</p>
+              ${renderKeyValueGrid(moduleEntries, { columns: 1 })}
+            </article>
+          </div>
+
+          <div class="detail-note">
+            <div class="detail-note-main">
+              <span class="detail-note-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 10v6"></path>
+                  <path d="M12 7h.01"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>Información</strong>
+                <span>Asegúrate de revisar todos los datos antes de realizar cualquier acción.</span>
+              </div>
+            </div>
+            <span class="detail-note-dismiss" aria-hidden="true">×</span>
+          </div>
+
+          <div class="action-grid">
+            ${
+              isDeleted
+                ? `
+                  <article class="action-card full-width">
+                    <h3>Proceso en papelera</h3>
+                    <p>Este proceso está desactivado temporalmente. Restaúralo para volver a editarlo, usar alertas y trabajar con sus etapas.</p>
+                  </article>
+                `
+                : ""
+            }
+            ${
+              !isDeleted && canManageStatus
+                ? `
+            <article class="action-card">
+              <h3>Cambiar estado del caso</h3>
+              <form id="statusForm" class="field">
+                <label for="statusSelectDetail">Nuevo estado</label>
+                <select id="statusSelectDetail" name="estado_proceso_id">${statuses}</select>
+                <div class="helper-note">La gestión quedará registrada con la sesión de ${actorName}.</div>
+                <label for="statusObservation">Observación de gestión</label>
+                <textarea id="statusObservation" name="observacion" placeholder="Ejemplo: Se archiva por cierre del caso."></textarea>
+                <button class="action-button" type="submit">Guardar estado</button>
+              </form>
+            </article>
+            `
+                : ""
+            }
+
+            ${
+              !isDeleted && canManageTransitions
+                ? `
+            <article class="action-card">
+              <h3>Transiciones entre módulos</h3>
+              ${
+                detail.can_transition_to_indagacion
+                  ? `
+                    <form id="transitionForm" class="field">
+                      <input type="hidden" name="destino" value="INDAGACION" />
+                      <label for="transitionNumero">Número de expediente IP</label>
+                      <input id="transitionNumero" name="numero_expediente" type="text" placeholder="Ejemplo: IP-16-2026" required />
+                      <label for="transitionFecha">Fecha de apertura</label>
+                      <input id="transitionFecha" name="fecha_apertura" type="date" />
+                      <div class="helper-note">La transición quedará registrada con la sesión de ${actorName}.</div>
+                      <label for="transitionObservation">Observación</label>
+                      <textarea id="transitionObservation" name="observacion" placeholder="Comentario para la nueva indagación."></textarea>
+                      <button class="action-button" type="submit">Pasar a Indagación</button>
+                    </form>
+                  `
+                  : detail.can_transition_to_prf
+                    ? `
+                      <form id="transitionForm" class="field">
+                        <label for="transitionDestino">Destino</label>
+                        <select id="transitionDestino" name="destino">
+                          <option value="PRF_ORDINARIO">PRF Ordinario</option>
+                          <option value="PRF_VERBAL">PRF Verbal</option>
+                        </select>
+                        <label for="transitionNumero">Número de expediente PRF</label>
+                        <input id="transitionNumero" name="numero_expediente" type="text" placeholder="Ejemplo: PRFO-12-2026" required />
+                        <label for="transitionFecha">Fecha de apertura</label>
+                        <input id="transitionFecha" name="fecha_apertura" type="date" />
+                        <div class="helper-note">La transición quedará registrada con la sesión de ${actorName}.</div>
+                        <label for="transitionObservation">Observación</label>
+                        <textarea id="transitionObservation" name="observacion" placeholder="Comentario para el PRF creado."></textarea>
+                        <button class="action-button" type="submit">Pasar a PRF</button>
+                      </form>
+                    `
+                    : detail.can_transition_to_cobro
+                      ? `
+                        <form id="transitionForm" class="field">
+                          <input type="hidden" name="destino" value="COBRO_COACTIVO" />
+                          <label for="transitionNumero">Número de expediente Cobro</label>
+                          <input id="transitionNumero" name="numero_expediente" type="text" placeholder="Ejemplo: CC-05-2026" required />
+                          <label for="transitionFecha">Fecha de apertura</label>
+                          <input id="transitionFecha" name="fecha_apertura" type="date" />
+                          <div class="helper-note">La transición quedará registrada con la sesión de ${actorName}.</div>
+                          <label for="transitionObservation">Observación</label>
+                          <textarea id="transitionObservation" name="observacion" placeholder="Comentario para el cobro coactivo."></textarea>
+                          <button class="action-button" type="submit">Pasar a Cobro Coactivo</button>
+                        </form>
+                      `
+                      : '<div class="empty-state">Este proceso no tiene una transición configurada desde esta pantalla.</div>'
+              }
+            </article>
+            `
+                : ""
+            }
+
+            ${
+              isDeleted
+                ? `
+                  <article class="action-card full-width">
+                    <h3>Edición pausada mientras está en papelera</h3>
+                    <p>
+                      Las actuaciones, etapas y cambios de estado quedan bloqueados mientras el proceso
+                      esté en papelera. Si necesitas continuar el trámite, primero usa
+                      <strong>Restaurar proceso</strong>.
+                    </p>
+                  </article>
+                `
+                : canManageObservations
+                  ? `
+                  <article class="action-card full-width">
+                    <h3>Registrar actuación / observación manual</h3>
+                    <form id="observationForm" class="field">
+                      <label for="observationType">Tipo</label>
+                      <select id="observationType" name="tipo">
+                        <option value="ACTUACION">Actuación</option>
+                        <option value="OBSERVACION">Observación</option>
+                        <option value="SEGUIMIENTO">Seguimiento</option>
+                      </select>
+                      <label for="observationModulo">Módulo</label>
+                      <input id="observationModulo" name="modulo" type="text" value="${escapeHtml((detail.module_table || "procesos").toUpperCase())}" />
+                      <div class="helper-note">Esta actuación se registrará con la sesión de ${actorName}.</div>
+                      <label for="observationComment">Comentario</label>
+                      <textarea
+                        id="observationComment"
+                        name="comentario"
+                        placeholder="Escribe aquí la actuación o seguimiento del proceso."
+                        required
+                      ></textarea>
+                      <label for="observationImportant">Importancia</label>
+                      <select id="observationImportant" name="importante">
+                        <option value="false">Normal</option>
+                        <option value="true">Importante</option>
+                      </select>
+                      <button class="action-button" type="submit">Guardar actuación</button>
+                    </form>
+                  </article>
+                  `
+                  : ""
+            }
+
+            ${
+              !isDeleted && canManageStages
+                ? `
+                  <article class="action-card full-width">
+                    <h3>Gestión manual de etapas</h3>
+                    <form id="stageForm" class="field">
+                      <input id="stageId" name="stage_id" type="hidden" />
+                      <label for="stageName">Nombre de la etapa</label>
+                      <input id="stageName" name="nombre_etapa" type="text" placeholder="Ejemplo: Apertura, Pruebas o Traslado." required />
+                      <label for="stageStart">Fecha de inicio</label>
+                      <input id="stageStart" name="fecha_inicio" type="date" />
+                      <label for="stageLimit">Fecha límite</label>
+                      <input id="stageLimit" name="fecha_limite" type="date" />
+                      <label for="stageDays">Días de duración</label>
+                      <input id="stageDays" name="dias_duracion" type="number" min="0" />
+                      <label for="stageStatus">Estado de la etapa</label>
+                      <select id="stageStatus" name="estado">
+                        <option value="PENDIENTE">Pendiente</option>
+                        <option value="EN_CURSO">En curso</option>
+                        <option value="CERRADA">Cerrada</option>
+                      </select>
+                      <label for="stageObservation">Observación de la etapa</label>
+                      <textarea id="stageObservation" name="observaciones" placeholder="Seguimiento puntual de esta etapa."></textarea>
+                      <div class="helper-note">Puedes crear una etapa nueva, editar una existente o cerrarla desde el listado.</div>
+                      <div class="editor-actions">
+                        <button id="cancelStageBtn" class="action-button secondary" type="button">Cancelar edición de etapa</button>
+                        <button class="action-button" type="submit">Guardar etapa</button>
+                      </div>
+                    </form>
+                  </article>
+                `
+                : ""
+            }
+
+            ${
+              !isDeleted && canManageRelations
+                ? `
+                  <article class="action-card full-width">
+                    <h3>Relaciones manuales entre procesos</h3>
+                    <form id="relationForm" class="field">
+                      <input id="relationId" name="relation_id" type="hidden" />
+                      <input id="relationProcessId" name="proceso_relacionado_id" type="hidden" />
+                      <label for="relationSearchInput">Buscar expediente relacionado</label>
+                      <input
+                        id="relationSearchInput"
+                        name="relation_search"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Busca por número de expediente o entidad"
+                      />
+                      <div id="relationSelection" class="entity-selection-card" hidden></div>
+                      <div id="relationResults" class="entity-search-results" hidden></div>
+                      <div class="field-actions-inline">
+                        <button id="relationClearBtn" class="mini-button" type="button" hidden>Quitar expediente</button>
+                      </div>
+                      <label for="relationType">Tipo de relación</label>
+                      <select id="relationType" name="tipo_relacion">
+                        ${detail.available_relation_types
+                          .map(
+                            (item) => `
+                              <option value="${escapeHtml(item.code)}">${escapeHtml(item.name)}</option>
+                            `
+                          )
+                          .join("")}
+                      </select>
+                      <label for="relationObservation">Observación de la relación</label>
+                      <textarea id="relationObservation" name="observaciones" placeholder="Ejemplo: Expediente derivado del hallazgo principal."></textarea>
+                      <div class="helper-note">La relación quedará visible desde ambos expedientes y puedes editarla después.</div>
+                      <div class="editor-actions">
+                        <button id="cancelRelationBtn" class="action-button secondary" type="button">Cancelar edición</button>
+                        <button class="action-button" type="submit">Guardar relación</button>
+                      </div>
+                    </form>
+                  </article>
+                `
+                : ""
+            }
+          </div>
+
+          <div class="timeline-grid">
+            <article class="timeline-card">
+              <h3>Etapas del proceso</h3>
+              ${renderEtapas(detail.etapas)}
+            </article>
+            <article class="timeline-card">
+              <h3>Relaciones manuales</h3>
+              ${renderManualRelations(detail.manual_relations, canManageRelations)}
+            </article>
+            <article class="timeline-card">
+              <h3>Relacionados por expediente</h3>
+              ${renderRelatedProcesses(detail.related_processes)}
+            </article>
+            <article class="timeline-card">
+              <h3>Observaciones / Actuaciones</h3>
+              ${renderTimeline(detail.observaciones, "observaciones")}
+            </article>
+            <article class="timeline-card">
+              <h3>Historial de cambios</h3>
+              ${renderTimeline(detail.historial, "historial")}
+            </article>
+          </div>
+        `;
+
+        const statusForm = document.getElementById("statusForm");
+        if (statusForm) {
+          statusForm.addEventListener("submit", handleStatusSubmit);
+        }
+
+        const transitionForm = document.getElementById("transitionForm");
+        if (transitionForm) {
+          transitionForm.addEventListener("submit", handleTransitionSubmit);
+        }
+
+        const observationForm = document.getElementById("observationForm");
+        if (observationForm) {
+          observationForm.addEventListener("submit", handleObservationSubmit);
+        }
+
+        const relationForm = document.getElementById("relationForm");
+        if (relationForm) {
+          relationForm.addEventListener("submit", handleRelationSubmit);
+        }
+
+        const relationSearchInput = document.getElementById("relationSearchInput");
+        if (relationSearchInput) {
+          relationSearchInput.addEventListener("input", () => {
+            selectedRelationProcess = null;
+            document.getElementById("relationProcessId").value = "";
+            renderRelationSelectionState();
+            scheduleRelationSearch();
+          });
+          relationSearchInput.addEventListener("focus", () => {
+            renderRelationMatches(relationSearchInput.value);
+          });
+          relationSearchInput.addEventListener("blur", () => {
+            window.setTimeout(() => hideRelationMatches(), 180);
+          });
+        }
+
+        const relationClearBtn = document.getElementById("relationClearBtn");
+        if (relationClearBtn) {
+          relationClearBtn.addEventListener("click", () => {
+            selectedRelationProcess = null;
+            document.getElementById("relationProcessId").value = "";
+            document.getElementById("relationSearchInput").value = "";
+            renderRelationSelectionState();
+            hideRelationMatches();
+          });
+        }
+
+        const cancelRelationBtn = document.getElementById("cancelRelationBtn");
+        if (cancelRelationBtn) {
+          cancelRelationBtn.addEventListener("click", resetRelationForm);
+        }
+
+        const stageForm = document.getElementById("stageForm");
+        if (stageForm) {
+          stageForm.addEventListener("submit", handleStageSubmit);
+        }
+
+        const cancelStageBtn = document.getElementById("cancelStageBtn");
+        if (cancelStageBtn) {
+          cancelStageBtn.addEventListener("click", resetStageForm);
+        }
+
+        const detailEditBtn = document.getElementById("detailEditBtn");
+        if (detailEditBtn) {
+          detailEditBtn.addEventListener("click", () => openEditor("edit"));
+        }
+
+        const detailDeleteBtn = document.getElementById("detailDeleteBtn");
+        if (detailDeleteBtn) {
+          detailDeleteBtn.addEventListener("click", handleDeleteProcess);
+        }
+        const detailRestoreBtn = document.getElementById("detailRestoreBtn");
+        if (detailRestoreBtn) {
+          detailRestoreBtn.addEventListener("click", handleRestoreProcess);
+        }
+
+        document.querySelectorAll(".related-link").forEach((button) => {
+          button.addEventListener("click", () => loadProcessDetail(Number(button.dataset.id)));
+        });
+
+        document.querySelectorAll("[data-relation-edit]").forEach((button) => {
+          button.addEventListener("click", () => openRelationEditor(Number(button.dataset.relationEdit)));
+        });
+
+        document.querySelectorAll("[data-relation-delete]").forEach((button) => {
+          button.addEventListener("click", () => handleRelationDelete(Number(button.dataset.relationDelete)));
+        });
+
+        document.querySelectorAll("[data-stage-edit]").forEach((button) => {
+          button.addEventListener("click", () => openStageEditor(Number(button.dataset.stageEdit)));
+        });
+
+        document.querySelectorAll("[data-stage-close]").forEach((button) => {
+          button.addEventListener("click", () => handleStageClose(Number(button.dataset.stageClose)));
+        });
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("proceso", detail.process.id);
+        window.history.replaceState({}, "", url);
+      }
+
+      async function loadCatalogs() {
+        catalogs = await fetchJson(`${apiBase}/catalogos`);
+        fillCatalogSelects();
+      }
+
+      async function loadProcesses(preferredId = null) {
+        const params = buildProcessQueryParams({ includePagination: true, includeResponsable: true });
+        const payload = await fetchJson(`${apiBase}?${params.toString()}`);
+        saveFilterState();
+        if (preferredId) {
+          selectedProcessId = preferredId;
+        }
+        renderProcessList(payload);
+
+        if (preferredId && payload.items.some((item) => item.id === preferredId)) {
+          await loadProcessDetail(preferredId);
+        }
+      }
+
+      async function loadProcessDetail(processId) {
+        try {
+          const detail = await fetchJson(`${apiBase}/${processId}`);
+          renderDetail(detail);
+          return detail;
+        } catch (error) {
+          const detailPanel = document.getElementById("detailPanel");
+          detailPanel.innerHTML = `
+            <div class="empty-state">
+              No fue posible abrir el detalle de este proceso en este momento.
+              <div style="margin-top:10px;">${escapeHtml(error.message || "Error inesperado")}</div>
+            </div>
+          `;
+          showFeedback(error.message || "No fue posible abrir el detalle del proceso.", "error");
+          return null;
+        }
+      }
+
+      async function loadResponsableWorkload() {
+        const summaryNode = document.getElementById("responsableWorkloadSummary");
+        const countNode = document.getElementById("responsableWorkloadCount");
+        const listNode = document.getElementById("responsableWorkloadList");
+        summaryNode.textContent = "Actualizando carga por responsable...";
+        countNode.textContent = "…";
+        const params = buildProcessQueryParams({ includePagination: false, includeResponsable: false });
+        const payload = await fetchJson(`${apiBase}/responsables/carga?${params.toString()}`);
+        renderResponsableWorkload(payload);
+      }
+
+      function renderResponsableWorkload(payload) {
+        const summaryNode = document.getElementById("responsableWorkloadSummary");
+        const countNode = document.getElementById("responsableWorkloadCount");
+        const listNode = document.getElementById("responsableWorkloadList");
+        const selectedResponsableId = document.getElementById("responsableSelect").value;
+
+        countNode.textContent = payload.total_procesos || 0;
+        summaryNode.textContent = payload.total_responsables
+          ? `${payload.total_responsables} responsables visibles · ${payload.sin_responsable || 0} proceso(s) sin responsable.`
+          : "No hay responsables asignados con los filtros actuales.";
+
+        if (!payload.items.length) {
+          listNode.innerHTML = '<div class="empty-state full-width">No hay carga para mostrar con los filtros actuales.</div>';
+          return;
+        }
+
+        listNode.innerHTML = payload.items
+          .map((item) => {
+            const isSelected = item.responsable_id && String(item.responsable_id) === selectedResponsableId;
+            const isDisabled = item.responsable_id === null;
+            return `
+              <button
+                class="workload-card ${isSelected ? "active" : ""} ${isDisabled ? "disabled" : ""}"
+                type="button"
+                data-workload-responsable="${item.responsable_id ?? ""}"
+                ${isDisabled ? "disabled" : ""}
+              >
+                <div class="workload-card-header">
+                  <div>
+                    <strong>${escapeHtml(item.responsable_nombre)}</strong>
+                    <div class="workload-card-meta">
+                      ${escapeHtml([item.responsable_email, item.rol_nombre].filter(Boolean).join(" · ") || "Sin correo o rol adicional")}
+                    </div>
+                  </div>
+                  <span class="count-chip">${item.total_procesos}</span>
+                </div>
+                <div class="workload-stats">
+                  <div class="workload-stat">
+                    <span class="workload-stat-label">Activos</span>
+                    <span class="workload-stat-value">${item.activos}</span>
+                  </div>
+                  <div class="workload-stat">
+                    <span class="workload-stat-label">Próximos</span>
+                    <span class="workload-stat-value">${item.proximos}</span>
+                  </div>
+                  <div class="workload-stat">
+                    <span class="workload-stat-label">Vencidos</span>
+                    <span class="workload-stat-value">${item.vencidos}</span>
+                  </div>
+                  <div class="workload-stat">
+                    <span class="workload-stat-label">Archivados</span>
+                    <span class="workload-stat-value">${item.archivados}</span>
+                  </div>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+
+        listNode.querySelectorAll("[data-workload-responsable]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const responsableId = button.dataset.workloadResponsable;
+            const selected = getResponsableById(responsableId);
+            if (!selected) {
+              showFeedback("Ese bloque corresponde a procesos sin responsable. Aún no tiene filtro directo.", "error");
+              return;
+            }
+            setResponsableSelection("filter", selected);
+            paginationState.page = 1;
+            saveFilterState();
+            try {
+              await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+            } catch (error) {
+              showFeedback(error.message, "error");
+            }
+          });
+        });
+      }
+
+      async function handleEditorSubmit(event) {
+        event.preventDefault();
+        const searchValue = document.getElementById("editorEntidadBusqueda").value.trim();
+        const newEntityName = document.getElementById("editorEntidadNuevaNombre").value.trim();
+        const newEntityNit = document.getElementById("editorEntidadNuevaNit").value.trim();
+
+        if (searchValue && !selectedEntityMatch && !newEntityName) {
+          showFeedback(
+            "Si la entidad no existe en resultados, escribe el nombre en 'Nombre nueva entidad' para crearla.",
+            "error"
+          );
+          return;
+        }
+
+        if (newEntityNit && !newEntityName && !selectedEntityMatch) {
+          showFeedback("Si vas a crear una entidad nueva con NIT, también debes escribir el nombre.", "error");
+          return;
+        }
+
+        const payload = buildEditorPayload();
+
+        try {
+          const result = await fetchJson(
+            editorMode === "create" ? apiBase : `${apiBase}/${selectedProcessId}`,
+            {
+              method: editorMode === "create" ? "POST" : "PUT",
+              body: JSON.stringify(
+                editorMode === "create"
+                  ? payload
+                  : {
+                      estado_proceso_id: payload.estado_proceso_id,
+                      usuario_id: payload.usuario_id,
+                      numero_expediente: payload.numero_expediente,
+                      numero_expediente_relacionado: payload.numero_expediente_relacionado,
+                      entidad_afectada: payload.entidad_afectada,
+                      entidad_afectada_nit: payload.entidad_afectada_nit,
+                      fecha_hecho: payload.fecha_hecho,
+                      fecha_inicio: payload.fecha_inicio,
+                      fecha_caducidad: payload.fecha_caducidad,
+                      fecha_prescripcion: payload.fecha_prescripcion,
+                      responsable_id: payload.responsable_id,
+                      observaciones: payload.observaciones,
+                      module_detail: payload.module_detail,
+                    }
+              ),
+            }
+          );
+          await loadCatalogs();
+          closeEditor();
+          showFeedback(result.message);
+          renderDetail(result.process);
+          await Promise.all([loadProcesses(result.process.process.id), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleStatusSubmit(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const payload = {
+          estado_proceso_id: Number(form.estado_proceso_id.value),
+          usuario_id: authState.currentUser?.id ?? null,
+          observacion: form.observacion.value.trim() || null,
+        };
+
+        try {
+          const result = await fetchJson(`${apiBase}/${selectedProcessId}/estado`, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          showFeedback(result.message);
+          renderDetail(result.process);
+          await Promise.all([loadProcesses(selectedProcessId), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleTransitionSubmit(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const payload = {
+          destino: form.destino?.value || null,
+          numero_expediente: form.numero_expediente.value.trim(),
+          fecha_apertura: form.fecha_apertura.value || null,
+          usuario_id: authState.currentUser?.id ?? null,
+          observacion: form.observacion.value.trim() || null,
+        };
+
+        let endpoint = `${apiBase}/${selectedProcessId}/transiciones/hallazgo-a-indagacion`;
+        if (selectedProcessDetail?.can_transition_to_prf) {
+          endpoint = `${apiBase}/${selectedProcessId}/transiciones/indagacion-a-prf`;
+        } else if (selectedProcessDetail?.can_transition_to_cobro) {
+          endpoint = `${apiBase}/${selectedProcessId}/transiciones/prf-a-cobro`;
+        }
+
+        try {
+          const result = await fetchJson(endpoint, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          showFeedback(result.message);
+          renderDetail(result.process);
+          await Promise.all([
+            loadProcesses(result.related_process_id || result.process.process.id),
+            loadResponsableWorkload(),
+          ]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleObservationSubmit(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const payload = {
+          tipo: form.tipo.value,
+          modulo: form.modulo.value.trim() || null,
+          usuario_id: authState.currentUser?.id ?? null,
+          comentario: form.comentario.value.trim(),
+          importante: form.importante.value === "true",
+        };
+
+        try {
+          const result = await fetchJson(`${apiBase}/${selectedProcessId}/observaciones`, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          showFeedback(result.message);
+          renderDetail(result.process);
+          await loadProcesses(selectedProcessId);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleRelationSubmit(event) {
+        event.preventDefault();
+        if (!selectedRelationProcess) {
+          showFeedback("Primero debes seleccionar el expediente que quieres relacionar.", "error");
+          return;
+        }
+
+        const relationId = Number(document.getElementById("relationId")?.value || 0) || null;
+        const endpoint = relationId
+          ? `${apiBase}/${selectedProcessId}/relaciones/${relationId}`
+          : `${apiBase}/${selectedProcessId}/relaciones`;
+
+        try {
+          const result = await fetchJson(endpoint, {
+            method: relationId ? "PUT" : "POST",
+            body: JSON.stringify({
+              proceso_relacionado_id: selectedRelationProcess.id,
+              tipo_relacion: document.getElementById("relationType").value,
+              observaciones: document.getElementById("relationObservation").value.trim() || null,
+              usuario_id: authState.currentUser?.id ?? null,
+            }),
+          });
+          showFeedback(result.message);
+          resetRelationForm();
+          renderDetail(result.process);
+          await loadProcesses(result.process.process.id);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleRelationDelete(relationId) {
+        const relation = selectedProcessDetail?.manual_relations?.find((item) => item.id === relationId);
+        if (!relation) return;
+
+        const confirmed = await window.controlFiscalAuth.confirmDialog({
+          title: "Eliminar relación manual",
+          message: `Vas a quitar la relación con ${relation.proceso_relacionado.numero_expediente}. También dejará de verse desde el expediente vinculado.`,
+          confirmLabel: "Eliminar relación",
+          tone: "danger",
+        });
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const result = await fetchJson(`${apiBase}/${selectedProcessId}/relaciones/${relationId}`, {
+            method: "DELETE",
+          });
+          showFeedback(result.message);
+          resetRelationForm();
+          renderDetail(result.process);
+          await loadProcesses(result.process.process.id);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      function openStageEditor(stageId) {
+        const stage = selectedProcessDetail?.etapas?.find((item) => item.id === stageId);
+        if (!stage) {
+          return;
+        }
+        selectedStageId = stageId;
+        document.getElementById("stageId").value = stage.id;
+        document.getElementById("stageName").value = stage.nombre_etapa || "";
+        document.getElementById("stageStart").value = toInputDate(stage.fecha_inicio);
+        document.getElementById("stageLimit").value = toInputDate(stage.fecha_limite);
+        document.getElementById("stageDays").value = stage.dias_duracion ?? "";
+        document.getElementById("stageStatus").value = stage.estado || "PENDIENTE";
+        document.getElementById("stageObservation").value = stage.observaciones || "";
+        document.getElementById("stageForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function resetStageForm() {
+        selectedStageId = null;
+        const form = document.getElementById("stageForm");
+        if (form) {
+          form.reset();
+          document.getElementById("stageId").value = "";
+          document.getElementById("stageStatus").value = "PENDIENTE";
+        }
+      }
+
+      async function handleStageSubmit(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const payload = {
+          nombre_etapa: form.nombre_etapa.value.trim(),
+          fecha_inicio: form.fecha_inicio.value || null,
+          fecha_limite: form.fecha_limite.value || null,
+          fecha_cierre: null,
+          estado: form.estado.value || null,
+          dias_duracion: form.dias_duracion.value === "" ? null : Number(form.dias_duracion.value),
+          observaciones: form.observaciones.value.trim() || null,
+          usuario_id: authState.currentUser?.id ?? null,
+        };
+
+        const stageId = form.stage_id.value ? Number(form.stage_id.value) : null;
+        const endpoint = stageId
+          ? `${apiBase}/${selectedProcessId}/etapas/${stageId}`
+          : `${apiBase}/${selectedProcessId}/etapas`;
+        const method = stageId ? "PUT" : "POST";
+
+        try {
+          const result = await fetchJson(endpoint, {
+            method,
+            body: JSON.stringify(payload),
+          });
+          showFeedback(result.message);
+          resetStageForm();
+          renderDetail(result.process);
+          await loadProcesses(selectedProcessId);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleStageClose(stageId) {
+        const stage = selectedProcessDetail?.etapas?.find((item) => item.id === stageId);
+        if (!stage) {
+          return;
+        }
+        const confirmed = await window.controlFiscalAuth.confirmDialog({
+          title: "Cerrar etapa",
+          message: `Vas a cerrar la etapa "${stage.nombre_etapa || "Sin nombre"}". Puedes agregar una observación final antes de guardarla.`,
+          confirmLabel: "Cerrar etapa",
+        });
+        if (!confirmed) {
+          return;
+        }
+
+        const observacion = await window.controlFiscalAuth.promptDialog({
+          title: "Observación de cierre",
+          message: "Si quieres, deja una observación final para esta etapa.",
+          placeholder: "Escribe aquí la observación de cierre.",
+          defaultValue: stage.observaciones || "",
+          confirmLabel: "Guardar cierre",
+        });
+        if (observacion === null) {
+          return;
+        }
+        try {
+          const result = await fetchJson(`${apiBase}/${selectedProcessId}/etapas/${stageId}/cerrar`, {
+            method: "POST",
+            body: JSON.stringify({
+              fecha_cierre: new Date().toISOString().slice(0, 10),
+              observacion: observacion ? observacion.trim() : null,
+              usuario_id: authState.currentUser?.id ?? null,
+            }),
+          });
+          showFeedback(result.message);
+          resetStageForm();
+          renderDetail(result.process);
+          await loadProcesses(selectedProcessId);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      function buildReportUrl(format = "csv", scopeOverride = null) {
+        const params = buildProcessQueryParams({ includePagination: false, includeResponsable: true });
+        if (scopeOverride) {
+          params.set("scope", scopeOverride);
+        }
+        return `${apiBase}/reportes/export.${format}?${params.toString()}`;
+      }
+
+      function exportReport(format = "csv", scopeOverride = null) {
+        window.location.href = buildReportUrl(format, scopeOverride);
+      }
+
+      async function handleDeleteProcess() {
+        if (!selectedProcessDetail || !window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.delete")) {
+          return;
+        }
+
+        const confirmed = await window.controlFiscalAuth.confirmDialog({
+          title: "Enviar proceso a papelera",
+          message: `El proceso ${selectedProcessDetail.process.numero_expediente} dejará de verse en la operación diaria, pero podrás restaurarlo después desde la papelera.`,
+          confirmLabel: "Enviar a papelera",
+          tone: "danger",
+        });
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const result = await fetchJson(`${apiBase}/${selectedProcessId}`, {
+            method: "DELETE",
+          });
+          showFeedback(result.message);
+          selectedProcessId = null;
+          selectedProcessDetail = null;
+          document.getElementById("editProcessBtn").disabled = true;
+          document.getElementById("detailPanel").innerHTML =
+            '<div class="empty-state">Selecciona un proceso del listado para abrir su detalle.</div>';
+          await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function handleRestoreProcess() {
+        if (!selectedProcessDetail || !window.controlFiscalAuth.hasPermission(authState.currentUser, "processes.restore")) {
+          return;
+        }
+
+        const confirmed = await window.controlFiscalAuth.confirmDialog({
+          title: "Restaurar proceso",
+          message: `El proceso ${selectedProcessDetail.process.numero_expediente} volverá a la operación activa y podrá editarse otra vez.`,
+          confirmLabel: "Restaurar",
+        });
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const result = await fetchJson(`${apiBase}/${selectedProcessId}/restaurar`, {
+            method: "POST",
+          });
+          showFeedback(result.message);
+          renderDetail(result.process);
+          await Promise.all([loadProcesses(result.process.process.id), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      async function boot() {
+        try {
+          authState.currentUser = await window.controlFiscalAuth.loadCurrentUser();
+          window.controlFiscalAuth.fillSessionSlot({
+            user: authState.currentUser,
+            nameId: "sessionName",
+            roleId: "sessionRole",
+            logoutId: "logoutBtn",
+          });
+          window.controlFiscalAuth.syncAdminVisibility(authState.currentUser);
+          await window.controlFiscalAuth.mountNotificationBell(authState.currentUser);
+          applyRoleMode();
+          await loadCatalogs();
+          restoreFilterState();
+          const params = new URLSearchParams(window.location.search);
+          const processId = Number(params.get("proceso"));
+          await Promise.all([
+            loadProcesses(Number.isFinite(processId) && processId > 0 ? processId : null),
+            loadResponsableWorkload(),
+          ]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      }
+
+      document.getElementById("filtersForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        paginationState.page = 1;
+        saveFilterState();
+        try {
+          await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", async () => {
+        resetFilters();
+        try {
+          await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+
+      document.getElementById("searchInput").addEventListener("input", scheduleAutoRefresh);
+      [
+        "tipoSelect",
+        "estadoSelect",
+        "entidadSelect",
+        "fechaCampoSelect",
+        "fechaDesdeInput",
+        "fechaHastaInput",
+        "scopeSelect",
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener("change", () => {
+          paginationState.page = 1;
+          scheduleAutoRefresh();
+        });
+      });
+
+      document.getElementById("pageSizeSelect").addEventListener("change", async (event) => {
+        paginationState.pageSize = Number(event.currentTarget.value || 20);
+        paginationState.page = 1;
+        saveFilterState();
+        try {
+          await loadProcesses(selectedProcessId);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+
+      document.getElementById("prevPageBtn").addEventListener("click", async () => {
+        if (paginationState.page <= 1) return;
+        paginationState.page -= 1;
+        try {
+          await loadProcesses();
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+
+      document.getElementById("nextPageBtn").addEventListener("click", async () => {
+        if (paginationState.page >= paginationState.totalPages) return;
+        paginationState.page += 1;
+        try {
+          await loadProcesses();
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+
+      document.getElementById("createProcessBtn").addEventListener("click", () => openEditor("create"));
+      document.getElementById("editProcessBtn").addEventListener("click", () => {
+        if (!selectedProcessDetail) return;
+        openEditor("edit");
+      });
+      document.getElementById("editorTipoProceso").addEventListener("change", () => {
+        if (editorMode === "create") {
+          renderModuleEditor(getSelectedTipoCode(), {});
+        }
+      });
+      document.getElementById("editorEntidadBusqueda").addEventListener("input", (event) => {
+        const value = event.currentTarget.value;
+        const exactMatch = findExactEntity(value);
+        selectedEntityMatch = exactMatch;
+        renderEntitySelectionState();
+        renderEntityMatches(value);
+      });
+      document.getElementById("editorEntidadBusqueda").addEventListener("focus", (event) => {
+        renderEntityMatches(event.currentTarget.value);
+      });
+      document.getElementById("editorEntidadBusqueda").addEventListener("blur", () => {
+        window.setTimeout(() => {
+          hideEntityMatches();
+        }, 180);
+      });
+      document.getElementById("useTypedEntityBtn").addEventListener("click", () => {
+        const input = document.getElementById("editorEntidadBusqueda");
+        const query = input.value.trim();
+        if (!query) return;
+        selectedEntityMatch = null;
+        const newNameInput = document.getElementById("editorEntidadNuevaNombre");
+        const newNitInput = document.getElementById("editorEntidadNuevaNit");
+        if (/^\d{5,}$/.test(query)) {
+          newNitInput.value = query;
+        } else {
+          newNameInput.value = query;
+        }
+        hideEntityMatches();
+        renderEntitySelectionState();
+        showFeedback("Se copió la búsqueda a los campos de nueva entidad.");
+      });
+      document.getElementById("editorEntidadNuevaNombre").addEventListener("input", () => {
+        selectedEntityMatch = null;
+        renderEntitySelectionState();
+      });
+      document.getElementById("editorEntidadNuevaNit").addEventListener("input", () => {
+        selectedEntityMatch = null;
+        renderEntitySelectionState();
+      });
+
+      document.getElementById("editorResponsableBusqueda").addEventListener("input", (event) => {
+        const value = event.currentTarget.value;
+        const exactMatch = findExactResponsable(value);
+        if (exactMatch) {
+          setResponsableSelection("editor", exactMatch, { preserveQuery: false });
+          return;
+        }
+        clearResponsableSelection("editor", { preserveQuery: true });
+        renderResponsableMatches("editor", value);
+      });
+      document.getElementById("editorResponsableBusqueda").addEventListener("focus", (event) => {
+        renderResponsableMatches("editor", event.currentTarget.value);
+      });
+      document.getElementById("editorResponsableBusqueda").addEventListener("blur", () => {
+        window.setTimeout(() => {
+          hideResponsableMatches("editor");
+          renderResponsableSelectionState("editor");
+        }, 180);
+      });
+      document.getElementById("editorResponsableClearBtn").addEventListener("click", () => {
+        clearResponsableSelection("editor");
+      });
+
+      document.getElementById("responsableBusqueda").addEventListener("input", (event) => {
+        const value = event.currentTarget.value;
+        const exactMatch = findExactResponsable(value);
+        if (exactMatch) {
+          setResponsableSelection("filter", exactMatch, { preserveQuery: false });
+          paginationState.page = 1;
+          scheduleAutoRefresh();
+          return;
+        }
+        clearResponsableSelection("filter", { preserveQuery: true });
+        renderResponsableMatches("filter", value);
+      });
+      document.getElementById("responsableBusqueda").addEventListener("focus", (event) => {
+        renderResponsableMatches("filter", event.currentTarget.value);
+      });
+      document.getElementById("responsableBusqueda").addEventListener("blur", () => {
+        window.setTimeout(() => {
+          hideResponsableMatches("filter");
+          renderResponsableSelectionState("filter");
+        }, 180);
+      });
+      document.getElementById("responsableClearBtn").addEventListener("click", async () => {
+        clearResponsableSelection("filter");
+        paginationState.page = 1;
+        saveFilterState();
+        try {
+          await Promise.all([loadProcesses(), loadResponsableWorkload()]);
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+
+      document.getElementById("refreshEntitiesBtn").addEventListener("click", async () => {
+        try {
+          await loadCatalogs();
+          renderEntitySelectionState();
+          renderEntityMatches(document.getElementById("editorEntidadBusqueda").value);
+          showFeedback("Se actualizó el listado de entidades afectadas.");
+        } catch (error) {
+          showFeedback(error.message, "error");
+        }
+      });
+      document.getElementById("cancelEditorBtn").addEventListener("click", closeEditor);
+      document.getElementById("editorForm").addEventListener("submit", handleEditorSubmit);
+      document.getElementById("exportExcelBtn").addEventListener("click", () => exportReport("xlsx"));
+      document.getElementById("exportPdfBtn").addEventListener("click", () => exportReport("pdf"));
+      document.getElementById("exportCsvBtn").addEventListener("click", () => exportReport("csv"));
+
+      boot();
+    </script>
+  </body>
+</html>

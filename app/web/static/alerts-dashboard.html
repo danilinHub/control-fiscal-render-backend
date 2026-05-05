@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alertas de Procesos | Control Fiscal</title>
+    <style>
+      :root {
+        --bg: #eef7ff;
+        --paper: rgba(255, 255, 255, 0.94);
+        --ink: #07163f;
+        --muted: #496391;
+        --line: rgba(0, 36, 143, 0.12);
+        --navy: #00248f;
+        --amber: #007bff;
+        --amber-soft: rgba(184, 234, 255, 0.56);
+        --terracotta: #007bff;
+        --terracotta-soft: rgba(184, 234, 255, 0.4);
+        --olive: #007bff;
+        --olive-soft: rgba(184, 234, 255, 0.36);
+        --danger: #00248f;
+        --danger-soft: rgba(0, 123, 255, 0.16);
+        --shadow: 0 20px 55px rgba(0, 36, 143, 0.14);
+        --radius-lg: 28px;
+        --radius-md: 18px;
+        --radius-sm: 12px;
+        font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(184, 234, 255, 0.8), transparent 34%),
+          radial-gradient(circle at top right, rgba(0, 123, 255, 0.12), transparent 28%),
+          linear-gradient(180deg, #f9fdff 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 22px 64px;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+
+      .brand {
+        display: grid;
+        justify-items: center;
+        gap: 0;
+        width: 100%;
+        max-width: 280px;
+        padding: 14px 12px;
+        overflow: hidden;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(184, 234, 255, 0.42);
+        box-shadow: 0 16px 28px rgba(0, 36, 143, 0.12);
+      }
+
+      .brand-mark {
+        width: 100%;
+        max-width: 240px;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.98);
+      }
+
+      .brand-mark img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: contain;
+        border-radius: 24px;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .session-box {
+        display: grid;
+        gap: 8px;
+        min-width: 220px;
+        padding: 14px 16px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        box-shadow: 0 14px 26px rgba(0, 36, 143, 0.08);
+      }
+
+      .session-name {
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .session-role {
+        width: fit-content;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(184, 234, 255, 0.7);
+        color: var(--navy);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .logout-button {
+        width: fit-content;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 800;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--navy), var(--amber));
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(33, 71, 96, 0.12);
+        color: var(--navy);
+        background: rgba(255, 255, 255, 0.65);
+        font-weight: 600;
+      }
+
+      .nav-links a.active {
+        background: var(--navy);
+        color: white;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 36px;
+        border: 1px solid rgba(33, 71, 96, 0.12);
+        border-radius: 34px;
+        background:
+          linear-gradient(140deg, rgba(0, 36, 143, 0.97), rgba(0, 123, 255, 0.88)),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+        color: #fff7ed;
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -120px -120px auto;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(184, 234, 255, 0.28);
+        filter: blur(8px);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        max-width: 860px;
+        margin: 16px 0 0;
+        color: rgba(255, 247, 237, 0.84);
+        font-size: 1.1rem;
+        line-height: 1.6;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .meta-pill {
+        padding: 12px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 247, 237, 0.15);
+        background: rgba(255, 247, 237, 0.08);
+        color: #fff7ed;
+        font-size: 1rem;
+      }
+
+      .banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 20px;
+        padding: 22px 24px;
+        border-radius: 24px;
+        border: 1px solid transparent;
+        backdrop-filter: blur(4px);
+        animation: slideUp 280ms ease;
+      }
+
+      .banner.visible {
+        display: flex;
+      }
+
+      .banner.banner-critical {
+        background: rgba(0, 36, 143, 0.1);
+        border-color: rgba(0, 36, 143, 0.18);
+        color: var(--navy);
+      }
+
+      .banner.banner-upcoming {
+        background: rgba(184, 234, 255, 0.55);
+        border-color: rgba(0, 123, 255, 0.18);
+        color: var(--navy);
+      }
+
+      .banner strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 1.08rem;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .summary-card {
+        padding: 24px;
+        border-radius: var(--radius-lg);
+        background: var(--paper);
+        border: 1px solid rgba(33, 71, 96, 0.08);
+        box-shadow: 0 12px 30px rgba(63, 44, 24, 0.06);
+      }
+
+      .summary-card .label {
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .summary-card .value {
+        margin-top: 10px;
+        font-size: clamp(2.2rem, 3.4vw, 3.1rem);
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+      }
+
+      .summary-card.total .value {
+        color: var(--navy);
+      }
+
+      .summary-card.critical .value {
+        color: var(--danger);
+      }
+
+      .summary-card.upcoming .value {
+        color: var(--amber);
+      }
+
+      .summary-card.overdue .value {
+        color: var(--terracotta);
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(460px, 560px) minmax(0, 1fr);
+        gap: 22px;
+        margin-top: 28px;
+      }
+
+      .panel {
+        padding: 28px;
+        border-radius: var(--radius-lg);
+        background: var(--paper);
+        border: 1px solid rgba(33, 71, 96, 0.08);
+        box-shadow: 0 12px 30px rgba(63, 44, 24, 0.06);
+      }
+
+      .panel h2 {
+        margin: 0 0 14px;
+        font-size: 1.35rem;
+      }
+
+      .panel-subtitle {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      .field input,
+      .field textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--line);
+        background: #fffdf8;
+        color: var(--ink);
+        font-size: 1.05rem;
+      }
+
+      .field textarea {
+        min-height: 104px;
+        resize: vertical;
+        font: inherit;
+        line-height: 1.5;
+      }
+
+      .inline-field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .inline-field .btn-secondary,
+      .inline-field .btn-primary {
+        margin-top: 0;
+        white-space: nowrap;
+      }
+
+      .toggle {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 18px 0;
+      }
+
+      .toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--navy);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 20px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(0, 36, 143, 0.22);
+      }
+
+      .btn-secondary {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+
+      .status-note {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.98rem;
+        line-height: 1.5;
+      }
+
+      .email-admin-panel {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+      }
+
+      .email-info-panel {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid rgba(0, 123, 255, 0.16);
+        background: rgba(184, 234, 255, 0.38);
+        color: var(--navy);
+        line-height: 1.55;
+      }
+
+      .email-section-title {
+        margin: 0 0 8px;
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .email-feedback {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        background: rgba(184, 234, 255, 0.4);
+        color: var(--navy);
+        font-size: 0.93rem;
+      }
+
+      .email-feedback.error {
+        background: rgba(0, 36, 143, 0.08);
+        border-color: rgba(0, 36, 143, 0.16);
+      }
+
+      .recipient-hint {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .recipient-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .recipient-empty {
+        padding: 14px 16px;
+        border-radius: var(--radius-sm);
+        border: 1px dashed rgba(0, 36, 143, 0.18);
+        background: rgba(184, 234, 255, 0.18);
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      .recipient-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(0, 36, 143, 0.1);
+        background: #fffdf8;
+      }
+
+      .recipient-email {
+        color: var(--ink);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+
+      .recipient-remove {
+        border: 0;
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: rgba(0, 36, 143, 0.08);
+        color: var(--navy);
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .email-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .email-summary-card {
+        padding: 18px 18px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(0, 36, 143, 0.08);
+      }
+
+      .email-summary-card .k {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.3;
+        word-break: break-word;
+      }
+
+      .email-summary-card .v {
+        margin-top: 6px;
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .email-queue {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .email-queue-item {
+        padding: 14px 16px;
+        border-radius: 18px;
+        border: 1px solid rgba(0, 36, 143, 0.08);
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .email-queue-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .email-queue-expediente {
+        font-weight: 800;
+        color: var(--navy);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+
+      .email-queue-destinatario {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+
+      .email-queue-subject {
+        margin-top: 10px;
+        color: var(--ink);
+        font-size: 0.95rem;
+        line-height: 1.42;
+        overflow-wrap: anywhere;
+      }
+
+      .email-queue-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .email-queue-meta .meta-box,
+      .email-queue-meta > div {
+        min-width: 0;
+      }
+
+      .email-queue-meta .meta-label {
+        line-height: 1.28;
+        overflow-wrap: anywhere;
+      }
+
+      .email-queue-meta .meta-value {
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .email-queue-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .list-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+
+      .list-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .live-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--olive);
+        box-shadow: 0 0 0 8px rgba(0, 123, 255, 0.12);
+      }
+
+      .refresh-note {
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      .alerts-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .alert-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(184, 234, 255, 0.18));
+        padding: 22px 22px 20px;
+        animation: slideUp 280ms ease;
+      }
+
+      .alert-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 8px;
+      }
+
+      .alert-card.severity-critico::before,
+      .alert-card.severity-hoy::before {
+        background: var(--danger);
+      }
+
+      .alert-card.severity-proximo::before {
+        background: var(--amber);
+      }
+
+      .alert-card.severity-vencido::before {
+        background: var(--terracotta);
+      }
+
+      .alert-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      .alert-expediente {
+        font-size: 1.16rem;
+        font-weight: 700;
+      }
+
+      .alert-entity {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .badge {
+        padding: 9px 13px;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .badge.critico,
+      .badge.hoy {
+        background: var(--danger-soft);
+        color: var(--navy);
+      }
+
+      .badge.proximo {
+        background: var(--amber-soft);
+        color: var(--navy);
+      }
+
+      .badge.vencido {
+        background: var(--terracotta-soft);
+        color: var(--navy);
+      }
+
+      .badge.pendiente {
+        background: rgba(184, 234, 255, 0.65);
+        color: var(--navy);
+      }
+
+      .badge.enviado {
+        background: rgba(184, 234, 255, 0.4);
+        color: var(--navy);
+      }
+
+      .badge.error {
+        background: rgba(0, 36, 143, 0.12);
+        color: var(--navy);
+      }
+
+      .badge.cancelada {
+        background: rgba(157, 31, 63, 0.12);
+        color: #8f1238;
+      }
+
+      .alert-meta {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .meta-box {
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(184, 234, 255, 0.22);
+      }
+
+      .meta-box .meta-label {
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .meta-box .meta-value {
+        margin-top: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .alert-message {
+        margin-top: 16px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        background: rgba(0, 123, 255, 0.08);
+        color: var(--navy);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .empty-state {
+        display: none;
+        padding: 34px 20px;
+        text-align: center;
+        border: 1px dashed rgba(0, 123, 255, 0.26);
+        border-radius: 26px;
+        background: rgba(184, 234, 255, 0.38);
+        color: var(--navy);
+      }
+
+      .empty-state.visible {
+        display: block;
+      }
+
+      .loading {
+        opacity: 0.65;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 960px) {
+        .summary-grid,
+        .content-grid,
+        .alert-meta,
+        .email-summary-grid,
+        .email-queue-meta {
+          grid-template-columns: 1fr;
+        }
+
+        .hero,
+        .panel,
+        .summary-card {
+          border-radius: 24px;
+        }
+
+        .brand-mark {
+          max-width: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="/static/marca-contraloria-popayan.png" alt="Contraloría Municipal de Popayán" />
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/procesos">Procesos</a>
+          <a href="/dashboard/alertas" class="active">Centro de alertas</a>
+          <a href="/perfil">Mi perfil</a>
+          <a href="/usuarios" data-admin-nav hidden>Usuarios</a>
+          <a href="/entidades" data-admin-nav hidden>Entidades</a>
+          <a href="/auditoria" data-admin-nav hidden>Auditoría</a>
+          <a href="/respaldos" data-admin-nav hidden>Respaldos</a>
+          <a href="/papelera" data-admin-nav hidden>Papelera</a>
+        </nav>
+        <div class="session-box">
+          <div class="session-name" id="sessionName">Cargando usuario...</div>
+          <div class="session-role" id="sessionRole">Sesión</div>
+          <button id="logoutBtn" class="logout-button" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <section class="hero">
+        <h1>Centro de Alertas Procesales</h1>
+        <p>
+          Esta pantalla revisa los procesos del sistema y avisa cuando un plazo está
+          por cumplirse para que el equipo actúe antes del vencimiento.
+        </p>
+        <div class="hero-meta">
+          <div class="meta-pill">Ventana mensual por defecto</div>
+          <div class="meta-pill">Lectura en vivo del backend</div>
+          <div class="meta-pill">Reglas basadas en tu mapa procesal</div>
+        </div>
+      </section>
+
+      <section id="banner" class="banner" aria-live="polite"></section>
+
+      <section class="summary-grid">
+        <article class="summary-card total">
+          <div class="label">Alertas visibles</div>
+          <div class="value" id="summary-total">0</div>
+        </article>
+        <article class="summary-card critical">
+          <div class="label">Críticas</div>
+          <div class="value" id="summary-critical">0</div>
+        </article>
+        <article class="summary-card upcoming">
+          <div class="label">Próximas</div>
+          <div class="value" id="summary-upcoming">0</div>
+        </article>
+        <article class="summary-card overdue">
+          <div class="label">Vencidas</div>
+          <div class="value" id="summary-overdue">0</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <aside class="panel">
+          <h2>Configuración</h2>
+          <p class="panel-subtitle">
+            Ajusta el rango de días y decide si quieres incluir vencidos históricos.
+          </p>
+
+          <div class="field">
+            <label for="dias">Alertar procesos que venzan en</label>
+            <input id="dias" type="number" min="1" max="365" value="30" />
+          </div>
+
+          <div class="field">
+            <label for="criticoDias">Marcar como crítico cuando falten</label>
+            <input id="criticoDias" type="number" min="0" max="90" value="7" />
+          </div>
+
+          <div class="field">
+            <label for="limite">Cantidad máxima de alertas visibles</label>
+            <input id="limite" type="number" min="1" max="500" value="50" />
+          </div>
+
+          <label class="toggle">
+            <input id="incluirVencidos" type="checkbox" />
+            <span>Incluir procesos vencidos</span>
+          </label>
+
+          <div class="actions">
+            <button class="btn-primary" id="actualizarBtn">Actualizar ahora</button>
+            <button class="btn-secondary" id="reiniciarBtn">Volver al mes</button>
+          </div>
+
+          <div class="status-note">
+            <div><strong>Última actualización:</strong> <span id="ultimaActualizacion">sin cargar</span></div>
+            <div><strong>Próxima consulta:</strong> <span id="proximaConsulta">5 minutos</span></div>
+          </div>
+
+          <div id="emailInfoPanel" class="email-info-panel" hidden>
+            Las notificaciones por correo se administran desde una cuenta con rol
+            <strong>Administrador</strong>. Si entraste como usuario operativo, las alertas sí se ven,
+            pero la configuración de correos no aparece.
+          </div>
+
+          <div id="emailAdminPanel" class="email-admin-panel" hidden>
+            <h3 class="email-section-title">Notificaciones por correo</h3>
+            <p class="panel-subtitle">
+              Genera una cola desde las alertas actuales y decide si quieres simular o enviar de verdad.
+            </p>
+
+            <div class="status-note">
+              <div><strong>SMTP:</strong> <span id="smtpStatus">sin cargar</span></div>
+              <div><strong>Destinatarios automáticos:</strong> <span id="defaultRecipient">no configurado</span></div>
+            </div>
+
+            <div class="field">
+              <label for="mainRecipient">Correo principal automático</label>
+              <div class="inline-field">
+                <input id="mainRecipient" type="email" placeholder="correo@entidad.gov.co" />
+                <button class="btn-secondary" id="clearMainRecipientBtn" type="button">Quitar</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="additionalRecipientInput">Agregar correo adicional</label>
+              <div class="inline-field">
+                <input
+                  id="additionalRecipientInput"
+                  type="email"
+                  placeholder="correo@entidad.gov.co"
+                />
+                <button class="btn-primary" id="addRecipientBtn" type="button">Agregar correo</button>
+              </div>
+              <div id="additionalRecipientList" class="recipient-list"></div>
+            </div>
+
+            <div class="recipient-hint">
+              El sistema enviará un solo correo a todos los destinatarios configurados.
+              Puedes cambiar el destinatario automático, agregar correos individuales y eliminarlos cuando quieras.
+            </div>
+
+            <label class="toggle">
+              <input id="autoSendEnabled" type="checkbox" />
+              <span>Enviar correos automáticamente sin intervención manual</span>
+            </label>
+
+            <div class="field">
+              <label for="autoReminderDays">Generar aviso automático cuando falten</label>
+              <input id="autoReminderDays" type="number" min="1" max="90" value="3" />
+            </div>
+
+            <div class="field">
+              <label for="autoSendIntervalMinutes">Revisar automáticamente cada</label>
+              <input id="autoSendIntervalMinutes" type="number" min="1" max="1440" value="15" />
+            </div>
+
+            <div class="status-note">
+              <div><strong>Último autoenvío:</strong> <span id="lastAutoSendAt">sin ejecutar</span></div>
+              <div><strong>Estado autoenvío:</strong> <span id="lastAutoSendMessage">sin información</span></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn-primary" id="saveRecipientsBtn" type="button">Guardar configuración</button>
+            </div>
+
+            <div id="emailConfigMessage" class="email-feedback" hidden></div>
+
+            <label class="toggle">
+              <input id="soloCriticas" type="checkbox" />
+              <span>Preparar solo críticas, hoy y vencidas</span>
+            </label>
+
+            <label class="toggle">
+              <input id="dryRun" type="checkbox" checked />
+              <span>Simular el envío antes de enviar de verdad</span>
+            </label>
+
+            <div class="field">
+              <label for="emailSendLimit">Cantidad máxima a enviar por lote</label>
+              <input id="emailSendLimit" type="number" min="1" max="500" value="25" />
+            </div>
+
+            <div class="actions">
+              <button class="btn-primary" id="prepareEmailsBtn" type="button">Preparar correos</button>
+              <button class="btn-secondary" id="sendEmailsBtn" type="button">Enviar pendientes</button>
+              <button class="btn-secondary" id="refreshEmailQueueBtn" type="button">Refrescar cola</button>
+            </div>
+
+            <div id="emailActionMessage" class="email-feedback" hidden></div>
+
+            <div class="email-summary-grid">
+              <div class="email-summary-card">
+                <div class="k">Pendientes</div>
+                <div class="v" id="emailPendingCount">0</div>
+              </div>
+              <div class="email-summary-card">
+                <div class="k">Enviados</div>
+                <div class="v" id="emailSentCount">0</div>
+              </div>
+              <div class="email-summary-card">
+                <div class="k">Con error</div>
+                <div class="v" id="emailErrorCount">0</div>
+              </div>
+              <div class="email-summary-card">
+                <div class="k">Canceladas</div>
+                <div class="v" id="emailCanceledCount">0</div>
+              </div>
+            </div>
+
+            <div id="emailQueue" class="email-queue"></div>
+            <div id="emailQueueEmpty" class="empty-state">
+              <strong>Aún no hay notificaciones registradas.</strong>
+              <div>Genera correos desde las alertas visibles y aquí verás la cola.</div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel">
+          <div class="list-header">
+            <div class="list-title">
+              <span class="live-dot"></span>
+              <div>
+                <h2>Alertas en pantalla</h2>
+                <div class="refresh-note" id="listDescription">
+                  Mostrando alertas próximas a vencer.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="alertsList" class="alerts-list"></div>
+          <div id="emptyState" class="empty-state">
+            <strong>No hay alertas en este rango.</strong>
+            <div>En este momento no hay procesos próximos a vencer con los filtros elegidos.</div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/auth-client.js?v=20260427-14"></script>
+    <script>
+      const state = {
+        dias: 30,
+        criticoDias: 7,
+        limite: 50,
+        incluirVencidos: false,
+        refreshMs: 5 * 60 * 1000,
+        nextRefreshAt: null,
+        currentUser: null,
+      };
+
+      const formatter = new Intl.DateTimeFormat("es-CO", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      const dateOnlyFormatter = new Intl.DateTimeFormat("es-CO", {
+        dateStyle: "long",
+      });
+
+      const refs = {
+        banner: document.getElementById("banner"),
+        total: document.getElementById("summary-total"),
+        critical: document.getElementById("summary-critical"),
+        upcoming: document.getElementById("summary-upcoming"),
+        overdue: document.getElementById("summary-overdue"),
+        dias: document.getElementById("dias"),
+        criticoDias: document.getElementById("criticoDias"),
+        limite: document.getElementById("limite"),
+        incluirVencidos: document.getElementById("incluirVencidos"),
+        actualizarBtn: document.getElementById("actualizarBtn"),
+        reiniciarBtn: document.getElementById("reiniciarBtn"),
+        ultimaActualizacion: document.getElementById("ultimaActualizacion"),
+        proximaConsulta: document.getElementById("proximaConsulta"),
+        listDescription: document.getElementById("listDescription"),
+        alertsList: document.getElementById("alertsList"),
+        emptyState: document.getElementById("emptyState"),
+        emailInfoPanel: document.getElementById("emailInfoPanel"),
+        emailAdminPanel: document.getElementById("emailAdminPanel"),
+        smtpStatus: document.getElementById("smtpStatus"),
+        defaultRecipient: document.getElementById("defaultRecipient"),
+        mainRecipient: document.getElementById("mainRecipient"),
+        clearMainRecipientBtn: document.getElementById("clearMainRecipientBtn"),
+        additionalRecipientInput: document.getElementById("additionalRecipientInput"),
+        addRecipientBtn: document.getElementById("addRecipientBtn"),
+        additionalRecipientList: document.getElementById("additionalRecipientList"),
+        autoSendEnabled: document.getElementById("autoSendEnabled"),
+        autoReminderDays: document.getElementById("autoReminderDays"),
+        autoSendIntervalMinutes: document.getElementById("autoSendIntervalMinutes"),
+        lastAutoSendAt: document.getElementById("lastAutoSendAt"),
+        lastAutoSendMessage: document.getElementById("lastAutoSendMessage"),
+        saveRecipientsBtn: document.getElementById("saveRecipientsBtn"),
+        emailConfigMessage: document.getElementById("emailConfigMessage"),
+        soloCriticas: document.getElementById("soloCriticas"),
+        dryRun: document.getElementById("dryRun"),
+        emailSendLimit: document.getElementById("emailSendLimit"),
+        prepareEmailsBtn: document.getElementById("prepareEmailsBtn"),
+        sendEmailsBtn: document.getElementById("sendEmailsBtn"),
+        refreshEmailQueueBtn: document.getElementById("refreshEmailQueueBtn"),
+        emailActionMessage: document.getElementById("emailActionMessage"),
+        emailPendingCount: document.getElementById("emailPendingCount"),
+        emailSentCount: document.getElementById("emailSentCount"),
+        emailErrorCount: document.getElementById("emailErrorCount"),
+        emailCanceledCount: document.getElementById("emailCanceledCount"),
+        emailQueue: document.getElementById("emailQueue"),
+        emailQueueEmpty: document.getElementById("emailQueueEmpty"),
+      };
+
+      const recipientUiState = {
+        additionalRecipients: [],
+      };
+
+      function buildUrl() {
+        const params = new URLSearchParams({
+          dias: String(state.dias),
+          critico_dias: String(state.criticoDias),
+          limite: String(state.limite),
+          incluir_vencidos: String(state.incluirVencidos),
+        });
+        return `/api/v1/alertas/procesos?${params.toString()}`;
+      }
+
+      function formatRelativeDays(daysRemaining) {
+        if (daysRemaining < 0) {
+          return `Venció hace ${Math.abs(daysRemaining)} día${Math.abs(daysRemaining) === 1 ? "" : "s"}`;
+        }
+        if (daysRemaining === 0) {
+          return "Vence hoy";
+        }
+        if (daysRemaining === 1) {
+          return "Vence mañana";
+        }
+        return `Faltan ${daysRemaining} días`;
+      }
+
+      function severityLabel(severity) {
+        return {
+          vencido: "Vencido",
+          hoy: "Hoy",
+          critico: "Crítico",
+          proximo: "Próximo",
+        }[severity] || severity;
+      }
+
+      function createMetaBox(label, value) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "meta-box";
+
+        const metaLabel = document.createElement("div");
+        metaLabel.className = "meta-label";
+        metaLabel.textContent = label;
+
+        const metaValue = document.createElement("div");
+        metaValue.className = "meta-value";
+        metaValue.textContent = value || "Sin dato";
+
+        wrapper.append(metaLabel, metaValue);
+        return wrapper;
+      }
+
+      function renderBanner(summary) {
+        refs.banner.className = "banner";
+        refs.banner.innerHTML = "";
+
+        if (summary.total === 0) {
+          return;
+        }
+
+        const hasCritical = summary.critical > 0 || summary.due_today > 0;
+        refs.banner.classList.add("visible", hasCritical ? "banner-critical" : "banner-upcoming");
+
+        const text = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = hasCritical
+          ? "Atención inmediata requerida"
+          : "Procesos próximos a vencerse";
+        const detail = document.createElement("div");
+        detail.textContent = hasCritical
+          ? `Hay ${summary.critical + summary.due_today} alerta(s) crítica(s) que necesitan revisión prioritaria.`
+          : `Hay ${summary.upcoming} alerta(s) próximas dentro del rango configurado.`;
+        text.append(title, detail);
+
+        const count = document.createElement("div");
+        count.className = "badge " + (hasCritical ? "critico" : "proximo");
+        count.textContent = `${summary.total} alerta(s)`;
+
+        refs.banner.append(text, count);
+      }
+
+      function renderSummary(summary) {
+        refs.total.textContent = summary.total;
+        refs.critical.textContent = summary.critical + summary.due_today;
+        refs.upcoming.textContent = summary.upcoming;
+        refs.overdue.textContent = summary.overdue;
+      }
+
+      function renderAlerts(items) {
+        refs.alertsList.innerHTML = "";
+        refs.emptyState.classList.toggle("visible", items.length === 0);
+
+        for (const item of items) {
+          const card = document.createElement("article");
+          card.className = `alert-card severity-${item.severity}`;
+
+          const top = document.createElement("div");
+          top.className = "alert-top";
+
+          const left = document.createElement("div");
+          const expediente = document.createElement("div");
+          expediente.className = "alert-expediente";
+          expediente.textContent = item.numero_expediente;
+
+          const entity = document.createElement("div");
+          entity.className = "alert-entity";
+          entity.textContent = `${item.tipo_proceso_nombre} · ${item.entidad_afectada || "Entidad sin registrar"}`;
+          left.append(expediente, entity);
+
+          const badge = document.createElement("div");
+          badge.className = `badge ${item.severity}`;
+          badge.textContent = severityLabel(item.severity);
+
+          top.append(left, badge);
+
+          const meta = document.createElement("div");
+          meta.className = "alert-meta";
+          meta.append(
+            createMetaBox("Fecha límite", dateOnlyFormatter.format(new Date(item.due_date + "T00:00:00"))),
+            createMetaBox("Estado", item.estado_proceso_nombre || "Sin estado"),
+            createMetaBox("Regla", item.source_label),
+            createMetaBox("Tiempo", formatRelativeDays(item.days_remaining))
+          );
+
+          const message = document.createElement("div");
+          message.className = "alert-message";
+          message.textContent = `${item.numero_expediente} requiere seguimiento por ${item.source_label.toLowerCase()}. ${
+            item.stage_name ? `Módulo: ${item.stage_name}. ` : ""
+          }${formatRelativeDays(item.days_remaining)}.`;
+
+          card.append(top, meta, message);
+          refs.alertsList.append(card);
+        }
+      }
+
+      function emailBadgeLabel(value) {
+        const code = (value || "").toUpperCase();
+        return {
+          PENDIENTE: "Pendiente",
+          ENVIADO: "Enviado",
+          ERROR: "Error",
+          CANCELADA: "Cancelada",
+        }[code] || value || "Sin estado";
+      }
+
+      function emailBadgeClass(value) {
+        const code = (value || "").toUpperCase();
+        if (code === "ENVIADO") return "enviado";
+        if (code === "ERROR") return "error";
+        if (code === "CANCELADA") return "cancelada";
+        return "pendiente";
+      }
+
+      function renderEmailFeedback(message, isError = false) {
+        renderFeedback(refs.emailActionMessage, message, isError);
+      }
+
+      function renderEmailConfigFeedback(message, isError = false) {
+        renderFeedback(refs.emailConfigMessage, message, isError);
+      }
+
+      function renderFeedback(target, message, isError = false) {
+        if (!message) {
+          target.hidden = true;
+          target.textContent = "";
+          target.classList.remove("error");
+          return;
+        }
+        target.hidden = false;
+        target.textContent = message;
+        target.classList.toggle("error", Boolean(isError));
+        window.controlFiscalAuth?.notify?.(message, isError ? "error" : "success");
+      }
+
+      function isValidEmailAddress(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
+      }
+
+      function renderAdditionalRecipients() {
+        if (!refs.additionalRecipientList) return;
+        refs.additionalRecipientList.innerHTML = "";
+
+        if (!recipientUiState.additionalRecipients.length) {
+          const empty = document.createElement("div");
+          empty.className = "recipient-empty";
+          empty.textContent = "No hay correos adicionales configurados.";
+          refs.additionalRecipientList.append(empty);
+          return;
+        }
+
+        for (const email of recipientUiState.additionalRecipients) {
+          const row = document.createElement("div");
+          row.className = "recipient-item";
+
+          const label = document.createElement("div");
+          label.className = "recipient-email";
+          label.textContent = email;
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "recipient-remove";
+          removeBtn.textContent = "Eliminar";
+          removeBtn.addEventListener("click", () => {
+            recipientUiState.additionalRecipients = recipientUiState.additionalRecipients.filter(
+              (current) => current !== email
+            );
+            renderAdditionalRecipients();
+            renderEmailConfigFeedback(
+              "Correo eliminado de la lista. Guarda la configuración para aplicar el cambio.",
+              false
+            );
+          });
+
+          row.append(label, removeBtn);
+          refs.additionalRecipientList.append(row);
+        }
+      }
+
+      function addAdditionalRecipient() {
+        renderEmailConfigFeedback("");
+        const email = refs.additionalRecipientInput?.value?.trim() || "";
+
+        if (!email) {
+          renderEmailConfigFeedback("Escribe un correo antes de agregarlo.", true);
+          return;
+        }
+
+        if (!isValidEmailAddress(email)) {
+          renderEmailConfigFeedback("El correo adicional no tiene un formato válido.", true);
+          return;
+        }
+
+        const normalized = email.toLowerCase();
+        const mainRecipient = (refs.mainRecipient?.value || "").trim().toLowerCase();
+        const alreadyExists = recipientUiState.additionalRecipients.some(
+          (current) => current.toLowerCase() === normalized
+        );
+
+        if (mainRecipient && mainRecipient === normalized) {
+          renderEmailConfigFeedback(
+            "Ese correo ya está definido como destinatario automático principal.",
+            true
+          );
+          return;
+        }
+
+        if (alreadyExists) {
+          renderEmailConfigFeedback("Ese correo adicional ya está en la lista.", true);
+          return;
+        }
+
+        recipientUiState.additionalRecipients.push(email);
+        recipientUiState.additionalRecipients.sort((a, b) => a.localeCompare(b, "es"));
+        refs.additionalRecipientInput.value = "";
+        renderAdditionalRecipients();
+        renderEmailConfigFeedback(
+          "Correo agregado a la lista. Guarda la configuración para aplicar el cambio.",
+          false
+        );
+      }
+
+      function renderRecipientConfig(config) {
+        const safeConfig = config || {
+          main_recipient: "",
+          additional_recipients: [],
+          effective_recipients: [],
+          auto_send_enabled: false,
+          auto_send_reminder_days: 3,
+          auto_send_interval_minutes: 15,
+        };
+        refs.mainRecipient.value = safeConfig.main_recipient || "";
+        recipientUiState.additionalRecipients = [...(safeConfig.additional_recipients || [])];
+        if (refs.additionalRecipientInput) refs.additionalRecipientInput.value = "";
+        renderAdditionalRecipients();
+        refs.autoSendEnabled.checked = Boolean(safeConfig.auto_send_enabled);
+        refs.autoReminderDays.value = safeConfig.auto_send_reminder_days || 3;
+        refs.autoSendIntervalMinutes.value = safeConfig.auto_send_interval_minutes || 15;
+        refs.lastAutoSendAt.textContent = safeConfig.last_auto_run_at
+          ? formatter.format(new Date(safeConfig.last_auto_run_at))
+          : "sin ejecutar";
+        refs.lastAutoSendMessage.textContent = safeConfig.last_auto_run_message
+          ? safeConfig.last_auto_run_ok === false
+            ? `Error: ${safeConfig.last_auto_run_message}`
+            : safeConfig.last_auto_run_message
+          : "sin información";
+        refs.defaultRecipient.textContent = (safeConfig.effective_recipients || []).length
+          ? safeConfig.effective_recipients.join(", ")
+          : "no configurado";
+      }
+
+      function renderEmailSummary(summary) {
+        refs.emailPendingCount.textContent = summary.pending ?? 0;
+        refs.emailSentCount.textContent = summary.sent ?? 0;
+        refs.emailErrorCount.textContent = summary.error ?? 0;
+        refs.emailCanceledCount.textContent = summary.canceled ?? 0;
+      }
+
+      function renderEmailQueue(items) {
+        refs.emailQueue.innerHTML = "";
+        refs.emailQueueEmpty.classList.toggle("visible", items.length === 0);
+
+        for (const item of items) {
+          const card = document.createElement("article");
+          card.className = "email-queue-item";
+
+          const top = document.createElement("div");
+          top.className = "email-queue-top";
+
+          const left = document.createElement("div");
+          const expediente = document.createElement("div");
+          expediente.className = "email-queue-expediente";
+          expediente.textContent = item.numero_expediente;
+          const destinatario = document.createElement("div");
+          destinatario.className = "email-queue-destinatario";
+          destinatario.textContent = item.destinatario || "Sin destinatario";
+          left.append(expediente, destinatario);
+
+          const badge = document.createElement("div");
+          badge.className = `badge ${emailBadgeClass(item.estado)}`;
+          badge.textContent = emailBadgeLabel(item.estado);
+
+          top.append(left, badge);
+
+          const subject = document.createElement("div");
+          subject.className = "email-queue-subject";
+          subject.textContent = item.asunto || "Sin asunto";
+
+          const meta = document.createElement("div");
+          meta.className = "email-queue-meta";
+          meta.append(
+            createMetaBox(
+              "Fecha referencia",
+              item.fecha_referencia
+                ? dateOnlyFormatter.format(new Date(item.fecha_referencia + "T00:00:00"))
+                : "Sin fecha"
+            ),
+            createMetaBox("Evento", item.regla_nombre_etapa || item.regla_evento || "Sin regla"),
+            createMetaBox(
+              "Programado",
+              item.fecha_programada ? formatter.format(new Date(item.fecha_programada)) : "Sin programación"
+            ),
+            createMetaBox(
+              "Enviado",
+              item.fecha_envio ? formatter.format(new Date(item.fecha_envio)) : "Pendiente"
+            )
+          );
+
+          card.append(top, subject, meta);
+
+          if (item.error_envio) {
+            const errorBox = document.createElement("div");
+            errorBox.className = "email-feedback error";
+            errorBox.hidden = false;
+            errorBox.textContent = item.error_envio;
+            card.append(errorBox);
+          }
+
+          if (
+            window.controlFiscalAuth.hasPermission(state.currentUser, "alerts.email.manage")
+            && ["ERROR", "CANCELADA"].includes((item.estado || "").toUpperCase())
+          ) {
+            const actions = document.createElement("div");
+            actions.className = "email-queue-actions";
+
+            const restoreBtn = document.createElement("button");
+            restoreBtn.type = "button";
+            restoreBtn.className = "btn-secondary";
+            restoreBtn.textContent = "Reactivar notificación";
+            restoreBtn.addEventListener("click", () => restoreEmailNotification(item.id));
+            actions.append(restoreBtn);
+
+            card.append(actions);
+          }
+
+          refs.emailQueue.append(card);
+        }
+      }
+
+      async function restoreEmailNotification(notificationId) {
+        renderEmailFeedback("");
+        try {
+          const response = await window.controlFiscalAuth.fetchJson(
+            `/api/v1/alertas/notificaciones-email/${notificationId}/restaurar`,
+            {
+              method: "POST",
+            }
+          );
+          renderEmailFeedback(response.message, false);
+          await loadEmailNotifications();
+        } catch (error) {
+          renderEmailFeedback(error.message, true);
+        }
+      }
+
+      function updateStatus(data) {
+        refs.ultimaActualizacion.textContent = formatter.format(new Date(data.generated_at));
+        refs.listDescription.textContent = state.incluirVencidos
+          ? "Mostrando procesos próximos y vencidos dentro del rango elegido."
+          : "Mostrando procesos próximos a vencer, sin histórico vencido.";
+      }
+
+      function syncStateFromInputs() {
+        state.dias = Number(refs.dias.value || 30);
+        state.criticoDias = Number(refs.criticoDias.value || 7);
+        state.limite = Number(refs.limite.value || 50);
+        state.incluirVencidos = refs.incluirVencidos.checked;
+      }
+
+      function resetFilters() {
+        refs.dias.value = 30;
+        refs.criticoDias.value = 7;
+        refs.limite.value = 50;
+        refs.incluirVencidos.checked = false;
+        syncStateFromInputs();
+        loadAlerts();
+      }
+
+      async function loadEmailNotifications() {
+        if (!window.controlFiscalAuth.hasPermission(state.currentUser, "alerts.email.manage")) return;
+        const data = await window.controlFiscalAuth.fetchJson("/api/v1/alertas/notificaciones-email?limite=12");
+        refs.smtpStatus.textContent = data.smtp_enabled
+          ? data.smtp_configured
+            ? "habilitado y listo"
+            : "habilitado pero incompleto"
+          : "deshabilitado";
+        renderRecipientConfig(data.recipient_config);
+        renderEmailSummary(data.summary);
+        renderEmailQueue(data.items);
+      }
+
+      async function saveRecipientConfig() {
+        renderEmailConfigFeedback("");
+        try {
+          const additionalRecipients = recipientUiState.additionalRecipients.map((value) =>
+            value.trim()
+          ).filter(Boolean);
+          const response = await window.controlFiscalAuth.fetchJson(
+            "/api/v1/alertas/notificaciones-email/configuracion",
+            {
+              method: "PUT",
+              body: JSON.stringify({
+                main_recipient: refs.mainRecipient.value.trim() || null,
+                additional_recipients: additionalRecipients,
+                auto_send_enabled: refs.autoSendEnabled.checked,
+                auto_send_reminder_days: Number(refs.autoReminderDays.value || 3),
+                auto_send_interval_minutes: Number(refs.autoSendIntervalMinutes.value || 15),
+              }),
+            }
+          );
+          renderEmailConfigFeedback(response.message, false);
+          renderRecipientConfig(response.config);
+          await loadEmailNotifications();
+        } catch (error) {
+          renderEmailConfigFeedback(error.message, true);
+        }
+      }
+
+      async function prepareEmails() {
+        renderEmailFeedback("");
+        try {
+          const response = await window.controlFiscalAuth.fetchJson(
+            "/api/v1/alertas/notificaciones-email/generar",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                dias: state.dias,
+                critico_dias: state.criticoDias,
+                incluir_vencidos: state.incluirVencidos,
+                solo_criticas: refs.soloCriticas.checked,
+                limite_alertas: state.limite,
+                destinatario_override: null,
+              }),
+            }
+          );
+          renderEmailFeedback(response.message, false);
+          await loadEmailNotifications();
+        } catch (error) {
+          renderEmailFeedback(error.message, true);
+        }
+      }
+
+      async function sendEmails() {
+        renderEmailFeedback("");
+        try {
+          const response = await window.controlFiscalAuth.fetchJson(
+            "/api/v1/alertas/notificaciones-email/enviar",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                limite: Number(refs.emailSendLimit.value || 25),
+                dry_run: refs.dryRun.checked,
+                incluir_error: true,
+              }),
+            }
+          );
+          renderEmailFeedback(response.message, false);
+          await loadEmailNotifications();
+        } catch (error) {
+          renderEmailFeedback(error.message, true);
+        }
+      }
+
+      function scheduleRefresh() {
+        state.nextRefreshAt = Date.now() + state.refreshMs;
+      }
+
+      function renderCountdown() {
+        if (!state.nextRefreshAt) {
+          refs.proximaConsulta.textContent = "5 minutos";
+          return;
+        }
+        const remaining = Math.max(0, state.nextRefreshAt - Date.now());
+        const totalSeconds = Math.ceil(remaining / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        refs.proximaConsulta.textContent = `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+      }
+
+      async function loadAlerts() {
+        syncStateFromInputs();
+        refs.alertsList.classList.add("loading");
+        try {
+          const data = await window.controlFiscalAuth.fetchJson(buildUrl());
+          renderBanner(data.summary);
+          renderSummary(data.summary);
+          renderAlerts(data.items);
+          updateStatus(data);
+          scheduleRefresh();
+        } catch (error) {
+          refs.banner.className = "banner visible banner-critical";
+          refs.banner.innerHTML = `<div><strong>Error al cargar alertas</strong><div>${error.message}</div></div>`;
+        } finally {
+          refs.alertsList.classList.remove("loading");
+        }
+      }
+
+      refs.actualizarBtn.addEventListener("click", () => loadAlerts());
+      refs.reiniciarBtn.addEventListener("click", resetFilters);
+      refs.saveRecipientsBtn?.addEventListener("click", saveRecipientConfig);
+      refs.addRecipientBtn?.addEventListener("click", addAdditionalRecipient);
+      refs.additionalRecipientInput?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addAdditionalRecipient();
+        }
+      });
+      refs.clearMainRecipientBtn?.addEventListener("click", () => {
+        refs.mainRecipient.value = "";
+        renderEmailConfigFeedback(
+          "Destinatario automático principal limpiado. Guarda la configuración para aplicar el cambio.",
+          false
+        );
+      });
+      refs.prepareEmailsBtn?.addEventListener("click", prepareEmails);
+      refs.sendEmailsBtn?.addEventListener("click", sendEmails);
+      refs.refreshEmailQueueBtn?.addEventListener("click", () => loadEmailNotifications());
+
+      setInterval(() => {
+        renderCountdown();
+        if (state.nextRefreshAt && Date.now() >= state.nextRefreshAt) {
+          loadAlerts();
+        }
+      }, 1000);
+
+      async function boot() {
+        const user = await window.controlFiscalAuth.loadCurrentUser();
+        state.currentUser = user;
+        window.controlFiscalAuth.fillSessionSlot({
+          user,
+          nameId: "sessionName",
+          roleId: "sessionRole",
+          logoutId: "logoutBtn",
+        });
+        window.controlFiscalAuth.syncAdminVisibility(user);
+        await window.controlFiscalAuth.mountNotificationBell(user);
+        const canManageEmailAlerts = window.controlFiscalAuth.hasPermission(user, "alerts.email.manage");
+        refs.emailInfoPanel.hidden = canManageEmailAlerts;
+        refs.emailAdminPanel.hidden = !canManageEmailAlerts;
+        await loadAlerts();
+        if (canManageEmailAlerts) {
+          await loadEmailNotifications();
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
